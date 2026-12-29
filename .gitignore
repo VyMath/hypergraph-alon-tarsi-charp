@@ -1,0 +1,33 @@
+# Lean 4 / Lake build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+
+# Python
+__pycache__/
+*.pyc
+
+# C++ compiled binaries & objects
+*.o
+*.out
+scripts/certify
+scripts/check_18_and_17_to_105
+scripts/classify_m65_17
+scripts/classify_m65_16
+scripts/push_17_to_105
+scripts/bound_all_16_fast
+scripts/finish_m75_105
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# OS files
+.DS_Store
+._*

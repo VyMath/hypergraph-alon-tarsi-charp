@@ -1,0 +1,51 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Positive-Characteristic Counterexamples to the Hypergraph Alon--Tarsi Conjectures}
+\author{Haotian Wang}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Anholcer et al.~\cite{ABGLPSTVZ2026} conjectured that for every hypergraph $H = (V, E)$ (without loops) and every hypergraph polynomial $p_H$ over an arbitrary field $\mathbb{F}$, the Alon--Tarsi number satisfies $\mathrm{AT}(p_H) \le 2\lceil \mathrm{ed}(H) \rceil + 1$ (Conjecture~4), and posed the weaker Conjecture~28 for fully unbalanced hypergraph polynomials. We show that Conjecture~4 fails over every field $\mathbb{F}$ of positive characteristic $p > 0$, and Conjecture~28 fails over every positive-characteristic field with $|\mathbb{F}| \ge 3$ (holding vacuously over $\mathbb{F}_2$). Beyond a minimal parallel-edge example $(x_1 + x_2 + 2x_3)^3 \in \mathbb{F}_3[x_1, x_2, x_3]$, we construct for every prime $p \ge 2$ an explicit infinite family of \emph{simple} hypergraphs $H_{p,s}$ of fixed edge density $\mathrm{ed}(H_{p,s}) = 1$ with fully unbalanced polynomials (for $|\mathbb{F}| \ge 3$) whose Alon--Tarsi numbers grow arbitrarily large ($\mathrm{AT}(p_{H_{p,s}}) \to \infty$), and give a provably vertex-minimal simple counterexample $H_4$ on $4$ vertices in characteristic $2$ via the Moore determinant. All main theorems are formally verified in Lean~4 (\texttt{HypergraphAlonTarsi.lean}, 2{,}075 lines, zero \texttt{sorry}, zero \texttt{native\_decide}).
+\end{abstract}
+
+\section{Main Theorems}
+Let $H = (V, E)$ be a hypergraph with $|e| \ge 2$ for all $e \in E$, edge density $\mathrm{ed}(H) = \max_{\emptyset \ne X \subseteq V} |E(X)|/|X|$, and hypergraph polynomial $p_H(x) = \prod_{e \in E} \sum_{i \in e} a_{e,i} x_i \in \mathbb{F}[x_1,\dots,x_n]$ ($a_{e,i} \in \mathbb{F}^\times$).
+
+\begin{theorem}[Minimal and Parallel-Edge Unbounded Family]\label{thm:parallel}
+For every prime $p$, every field $\mathbb{F}$ of characteristic $p$, and every $r \ge 1$ with $p^r \ge 3$, the multihypergraph $H$ consisting of $p^r$ parallel copies of $[p^r]$ satisfies $\mathrm{ed}(H) = 1$ and $\mathrm{AT}(p_H) = p^r + 1 > 3$ for $p_H(x) = (\sum_{i=1}^{p^r} c_i x_i)^{p^r}$ ($c_i \in \mathbb{F}^\times$). Whenever $|\mathbb{F}| \ge 3$, choosing $c_1 \neq c_2$ makes $p_H$ fully unbalanced. In particular, $(x_1 + x_2 + 2x_3)^3 \in \mathbb{F}_3[x_1, x_2, x_3]$ is minimal in both $|V|$ and $|E|$.
+\end{theorem}
+
+\begin{theorem}[Universal Simple $\mathrm{ed}(H)=1$ Family]\label{thm:simple}
+For every prime $p \ge 2$, every field $\mathbb{F}$ of characteristic $p$, and every integer $s \ge 2$, let $n = p^s - s(p-1) \ge 2$ and let $V = \{x_1, \dots, x_n\} \sqcup \bigsqcup_{j=1}^s B_j$ with $B_j = \{y_{j,1}, \dots, y_{j,p-1}\}$ ($|V| = p^s$). For each $u \in \mathbb{F}_p^s$, take
+\[
+  L_u(x, y) = \sum_{i=1}^n c_i x_i + \sum_{j=1}^s \sum_{a=1}^{p-1} (1 + u_j a) y_{j,a} \in \mathbb{F}[x, y] \qquad (c_i \in \mathbb{F}^\times).
+\]
+Then the support hypergraph $H_{p,s}$ is \emph{simple} with $|E| = p^s$, $\mathrm{ed}(H_{p,s}) = 1$, and
+\[
+  \mathrm{AT}(p_{H_{p,s}}) \ge 1 + \left\lceil \frac{p^s}{s(p-1) + 1} \right\rceil \xrightarrow{s \to \infty} \infty.
+\]
+Whenever $|\mathbb{F}| \ge 3$, choosing $c_1 \neq c_2$ makes $p_{H_{p,s}}$ fully unbalanced.
+\end{theorem}
+
+\begin{theorem}[Vertex-Minimal Simple Counterexample via Moore Determinant]\label{thm:moore}
+For every $n \ge 4$ and every field $\mathbb{F}$ of characteristic $2$, the complete simple hypergraph $H_n = ([n], \{e \subseteq [n] : |e| \ge 2\})$ with $p_{H_n}(x) = \prod_{|e|\ge 2} (\sum_{i \in e} c_i x_i)$ ($c_i \in \mathbb{F}^\times$) satisfies $\mathrm{ed}(H_n) = (2^n - 1 - n)/n$ and $\mathrm{AT}(p_{H_n}) = 2^{n-1} > 2\lceil \mathrm{ed}(H_n) \rceil + 1$. For $n = 4$ over $\mathbb{F}_8$ with distinct $c_1,\dots,c_4$, $H_4$ is simple, fully unbalanced, and vertex-minimal among all simple counterexamples ($\mathrm{ed} = 11/4$, bound $= 7$, $\mathrm{AT} = 8$).
+\end{theorem}
+
+\begin{remark}
+Characteristic zero remains open; our constructions indicate that Conjectures~4 and~28 in~\cite{ABGLPSTVZ2026} must be restricted to $\mathrm{char}(\mathbb{F}) = 0$ (or sufficiently large characteristic). Notice also that because the linear forms of $H_{p,s}$ span an $(s+1)$-dimensional subspace, they do not contradict Kahn's Permanent Conjecture (Conjecture~26).
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{ABGLPSTVZ2026} M.~Anholcer, B.~Bosek, G.~Gutowski, M.~Laso\'{n}, J.~Przyby\l{}o, O.~Serra, M.~Tuczy\'{n}ski, L.~Vena, and M.~Zaj\k{a}c, \emph{Alon--Tarsi for hypergraphs}, Electron.\ J.\ Combin.\ \textbf{33}(3) (2026), \#P3.74; arXiv:2501.00157.
+\end{thebibliography}
+\end{document}
