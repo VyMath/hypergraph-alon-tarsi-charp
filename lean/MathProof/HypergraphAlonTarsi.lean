@@ -3,6 +3,7 @@ import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 import Mathlib.Data.ZMod.Basic
 import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.RingTheory.Localization.FractionRing
@@ -38,8 +39,18 @@ over every field of positive characteristic `p > 0`:
   `theorem3_H4_ZMod2`, `theorem3_H4_fullyUnbalanced`): Complete simple hypergraph `H_n` in
   characteristic 2 via the Moore determinant identity, yielding `AT(p_{H_n}) = 2^(n-1)`, and
   in particular the vertex-minimal simple counterexample `H_4` (`|V| = 4, |E| = 11,
-  ed(H_4) = 11/4 ≤ 3, AT(p_{H_4}) = 8 > 7 = 2⌈ed(H_4)⌉ + 1`), fully unbalanced whenever `F`
-  has 4 distinct nonzero elements (e.g. `GF(8)`).
+  ed(H_4) = 11/4 ≤ 3, AT(p_{H_4}) = 8 > 7 = 2⌈ed(H_4)⌉ + 1`), fully unbalanced over
+  `GaloisField 2 3 = GF(8)` (`theorem3_H4_GF8_fullyUnbalanced`), and strictly violating
+  Conjecture 4 for ALL `n ≥ 4` (`theorem3_completeSimple_disproof_all_n`).
+* **Closed Conjectures & Direct Negations** (`Conjecture4Over`, `SimpleConjecture4Over`,
+  `Conjecture28Over`, `SimpleConjecture28Over`, `not_simpleConjecture4_charP`,
+  `not_conjecture4_charP`, `not_simpleConjecture28_charP`, `not_simpleConjecture28_charP_of_card`,
+  `not_conjecture28_charP`, `not_isFullyUnbalanced_ZMod2`, `conjecture28_vacuous_F2`).
+* **Universal Minimality Theorems** (arbitrary field, arbitrary characteristic):
+  `no_counterexample_small_V_or_E` (no counterexample with `|V| < 3` or `|E| < 3`) and
+  `no_simple_counterexample_cardV_le_three` (no simple counterexample with `|V| ≤ 3`).
+* **Algebraic `H_{3,2}` Disproof** (`theorem2_H32_alonTarsiGt`, `theorem2_H32_ZMod3_pm1`):
+  9 vertices, 9 distinct edges, `ed = 1`, `{+1, -1}` fully unbalanced over `ZMod 3`, `AT > 3`.
 -/
 
 namespace HypergraphAlonTarsi
@@ -2071,5 +2082,1009 @@ theorem theorem3_H4_fullyUnbalanced
   rcases theorem3_completeSimple_alonTarsiGt 4 (by decide) c hc with ⟨hsimp, hgt, heq⟩
   exact ⟨hsimp, hed3, completeSimpleCoeffs_isFullyUnbalanced 4 c hc hinj,
     by simpa using hgt, by simpa using heq⟩
+
+/-! ## Section 4: General-$n \ge 4$ Edge Density & Strict Violation for `H_n`, and Concrete `GF(8)` -/
+
+lemma completeSimpleHypergraph_edgesIn_card_add (n : ℕ) (X : Finset (Fin n)) :
+    ((completeSimpleHypergraph n).edgesIn X).card + X.card + 1 = 2 ^ X.card := by
+  classical
+  have hbij : ((completeSimpleHypergraph n).edgesIn X).card =
+      (X.powerset.filter (fun s => 2 ≤ s.card)).card := by
+    refine Finset.card_bij (fun e _ => e.val) ?_ ?_ ?_
+    · intro e he
+      have hsub : e.val ⊆ X := (Finset.mem_filter.mp he).2
+      exact Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hsub, e.property⟩
+    · intro e₁ _ e₂ _ h
+      exact Subtype.ext h
+    · intro s hs
+      rcases Finset.mem_filter.mp hs with ⟨hpow, hcard⟩
+      refine ⟨⟨s, hcard⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_powerset.mp hpow⟩, rfl⟩
+  rw [hbij]
+  have hsplit1 :
+      (X.powerset.filter (fun s => 2 ≤ s.card)).card +
+        (X.powerset.filter (fun s => ¬ (2 ≤ s.card))).card = 2 ^ X.card := by
+    rw [Finset.card_filter_add_card_filter_not, Finset.card_powerset]
+  have hsplit2 :
+      (X.powerset.filter (fun s => ¬ (2 ≤ s.card))).card = X.card + 1 := by
+    set S := X.powerset.filter (fun s => ¬ (2 ≤ s.card))
+    have hpart := Finset.card_filter_add_card_filter_not (s := S) (p := fun s => s.card = 1)
+    have h1 : S.filter (fun s => s.card = 1) = X.powersetCard 1 := by
+      ext s
+      simp only [S, Finset.mem_filter, Finset.mem_powerset, Finset.mem_powersetCard]
+      constructor
+      · rintro ⟨⟨hsub, _⟩, hcard⟩; exact ⟨hsub, hcard⟩
+      · rintro ⟨hsub, hcard⟩; exact ⟨⟨hsub, by omega⟩, hcard⟩
+    have h0 : S.filter (fun s => ¬ (s.card = 1)) = {∅} := by
+      ext s
+      simp only [S, Finset.mem_filter, Finset.mem_powerset, Finset.mem_singleton]
+      constructor
+      · rintro ⟨⟨_, hlt⟩, hne1⟩
+        exact Finset.card_eq_zero.mp (by omega)
+      · rintro rfl
+        exact ⟨⟨Finset.empty_subset X, by simp⟩, by simp⟩
+    rw [h1, h0, Finset.card_powersetCard, Nat.choose_one_right, Finset.card_singleton] at hpart
+    omega
+  omega
+
+/-- Exact edge count of `H_n` inside any vertex subset `X ⊆ Fin n`: `|E(X)| = 2^|X| - 1 - |X|`. -/
+theorem completeSimpleHypergraph_edgesIn_card (n : ℕ) (X : Finset (Fin n)) :
+    ((completeSimpleHypergraph n).edgesIn X).card = 2 ^ X.card - 1 - X.card := by
+  have h := completeSimpleHypergraph_edgesIn_card_add n X
+  omega
+
+/-- Exact total edge count of `H_n`: `|E(H_n)| = 2^n - 1 - n`. -/
+theorem completeSimpleHypergraph_edgesIn_univ_card (n : ℕ) :
+    ((completeSimpleHypergraph n).edgesIn Finset.univ).card = 2 ^ n - 1 - n := by
+  simpa using completeSimpleHypergraph_edgesIn_card n Finset.univ
+
+lemma nat_add_one_le_two_pow (m : ℕ) : m + 1 ≤ 2 ^ m := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rw [pow_succ]
+    omega
+
+lemma pow_sub_density_step (m : ℕ) (hm : 1 ≤ m) :
+    (m + 1) * (2 ^ m - 1 - m) ≤ m * (2 ^ (m + 1) - 1 - (m + 1)) := by
+  have h1 : m + 1 ≤ 2 ^ m := nat_add_one_le_two_pow m
+  have h2 : m + 2 ≤ 2 ^ (m + 1) := nat_add_one_le_two_pow (m + 1)
+  have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ, mul_comm]
+  set a := 2 ^ m - 1 - m
+  set b := 2 ^ (m + 1) - 1 - (m + 1)
+  have hrel : b = 2 * a + m := by omega
+  rw [hrel]
+  nlinarith
+
+lemma pow_sub_density_mono (m n : ℕ) (hm : 1 ≤ m) (hmn : m ≤ n) :
+    n * (2 ^ m - 1 - m) ≤ m * (2 ^ n - 1 - n) := by
+  induction n, hmn using Nat.le_induction with
+  | base => exact le_refl _
+  | succ k hmk ih =>
+    have hk : 1 ≤ k := le_trans hm hmk
+    have hstep := pow_sub_density_step k hk
+    have hmul :
+        k * ((k + 1) * (2 ^ m - 1 - m)) ≤ k * (m * (2 ^ (k + 1) - 1 - (k + 1))) := by
+      calc k * ((k + 1) * (2 ^ m - 1 - m))
+          = (k + 1) * (k * (2 ^ m - 1 - m)) := by ring
+        _ ≤ (k + 1) * (m * (2 ^ k - 1 - k)) := Nat.mul_le_mul_left (k + 1) ih
+        _ = m * ((k + 1) * (2 ^ k - 1 - k)) := by ring
+        _ ≤ m * (k * (2 ^ (k + 1) - 1 - (k + 1))) := Nat.mul_le_mul_left m hstep
+        _ = k * (m * (2 ^ (k + 1) - 1 - (k + 1))) := by ring
+    exact Nat.le_of_mul_le_mul_left hmul (by omega : 0 < k)
+
+/-- Exact edge density of `H_n`:
+`n * |E(X)| ≤ |X| * (2^n - 1 - n)` for every `X ⊆ Fin n`, so `ed(H_n) = (2^n - 1 - n) / n`. -/
+theorem completeSimpleHypergraph_edgesIn_density_exact
+    (n : ℕ) (X : Finset (Fin n)) :
+    n * ((completeSimpleHypergraph n).edgesIn X).card ≤ X.card * (2 ^ n - 1 - n) := by
+  rw [completeSimpleHypergraph_edgesIn_card]
+  by_cases hX : X.card = 0
+  · simp [hX]
+  · have hpos : 1 ≤ X.card := by omega
+    have hle : X.card ≤ n := by simpa using Finset.card_le_univ X
+    exact pow_sub_density_mono X.card n hpos hle
+
+/-- Exact ceiling edge-density bound for `H_n` (`n ≥ 1`):
+`⌈ed(H_n)⌉ = ⌈(2^n - 1 - n) / n⌉ = (2^n - 2) / n`. -/
+theorem completeSimpleHypergraph_edgeDensityLe (n : ℕ) (hn : 1 ≤ n) :
+    (completeSimpleHypergraph n).EdgeDensityLe ((2 ^ n - 2) / n) := by
+  intro X _
+  have hexact := completeSimpleHypergraph_edgesIn_density_exact n X
+  have hceil : 2 ^ n - 1 - n ≤ n * ((2 ^ n - 2) / n) := by
+    have hdm := Nat.div_add_mod (2 ^ n - 2) n
+    have hmod : (2 ^ n - 2) % n < n := Nat.mod_lt _ (by omega)
+    have hpow : n + 1 ≤ 2 ^ n := nat_add_one_le_two_pow n
+    omega
+  have hmul :
+      n * ((completeSimpleHypergraph n).edgesIn X).card ≤
+        n * (((2 ^ n - 2) / n) * X.card) := by
+    calc n * ((completeSimpleHypergraph n).edgesIn X).card
+        ≤ X.card * (2 ^ n - 1 - n) := hexact
+      _ ≤ X.card * (n * ((2 ^ n - 2) / n)) := Nat.mul_le_mul_left X.card hceil
+      _ = n * (((2 ^ n - 2) / n) * X.card) := by ring
+  exact Nat.le_of_mul_le_mul_left hmul (by omega : 0 < n)
+
+lemma two_mul_le_two_pow_pred (n : ℕ) (hn : 5 ≤ n) : 2 * n ≤ 2 ^ (n - 1) := by
+  induction n, hn using Nat.le_induction with
+  | base => decide
+  | succ k hk ih =>
+    have hsub : k + 1 - 1 = (k - 1) + 1 := by omega
+    rw [hsub, pow_succ]
+    omega
+
+/-- Strict violation arithmetic for all `n ≥ 4`:
+`2 * ⌈ed(H_n)⌉ + 1 = 2 * ((2^n - 2) / n) + 1 < 2^(n - 1) = AT(p_{H_n})`. -/
+lemma completeSimple_bound_lt_pow (n : ℕ) (hn : 4 ≤ n) :
+    2 * ((2 ^ n - 2) / n) + 1 < 2 ^ (n - 1) := by
+  by_cases hn4 : n = 4
+  · subst hn4; decide
+  · have hn5 : 5 ≤ n := by omega
+    have h2n : 2 * n ≤ 2 ^ (n - 1) := two_mul_le_two_pow_pred n hn5
+    have hpow : 2 ^ n = 2 * 2 ^ (n - 1) := by
+      have h1 : n = (n - 1) + 1 := by omega
+      conv_lhs => rw [h1, pow_succ, mul_comm]
+    have hdiv : n * ((2 ^ n - 2) / n) ≤ 2 ^ n - 2 := Nat.mul_div_le (2 ^ n - 2) n
+    have hmul : n * (2 * ((2 ^ n - 2) / n) + 1) ≤ n * (2 ^ (n - 1) - 1) := by
+      have hstep1 : n * (2 * ((2 ^ n - 2) / n) + 1) ≤ 2 * (2 ^ n - 2) + n := by
+        have : n * (2 * ((2 ^ n - 2) / n) + 1) = 2 * (n * ((2 ^ n - 2) / n)) + n := by ring
+        omega
+      have h5 : 5 * 2 ^ (n - 1) ≤ n * 2 ^ (n - 1) := Nat.mul_le_mul_right _ hn5
+      have hsub : n * (2 ^ (n - 1) - 1) = n * 2 ^ (n - 1) - n := by
+        rw [Nat.mul_sub_left_distrib, mul_one]
+      rw [hsub]
+      omega
+    have hle : 2 * ((2 ^ n - 2) / n) + 1 ≤ 2 ^ (n - 1) - 1 :=
+      Nat.le_of_mul_le_mul_left hmul (by omega : 0 < n)
+    omega
+
+lemma AlonTarsiGt.mono {V F : Type*} [CommRing F] {p : MvPolynomial V F} {B₁ B₂ : ℕ}
+    (h : AlonTarsiGt p B₂) (hle : B₁ ≤ B₂) : AlonTarsiGt p B₁ :=
+  ⟨h.1, fun m hm => let ⟨v, hv⟩ := h.2 m hm; ⟨v, le_trans hle hv⟩⟩
+
+/-- **Theorem 3 (All-`n ≥ 4` Complete Simple Hypergraph Disproof in Char 2):**
+For EVERY `n ≥ 4`, EVERY field `F` of characteristic 2, and ANY nonzero `c : Fin n → F`,
+the complete simple hypergraph `H_n` has `|E(H_n)| = 2^n - 1 - n`, exact ceiling edge density
+`k_n = (2^n - 2) / n`, and strictly violates Conjecture 4:
+`2 * k_n + 1 < 2^(n - 1) = AT(p_{H_n})`. -/
+theorem theorem3_completeSimple_disproof_all_n
+    (n : ℕ) (hn : 4 ≤ n) {F : Type*} [Field F] [CharP F 2]
+    (c : Fin n → F) (hc : ∀ i, c i ≠ 0) :
+    let H := completeSimpleHypergraph n
+    let a := completeSimpleCoeffs n c hc
+    let k := (2 ^ n - 2) / n
+    H.IsSimple ∧
+      (H.edgesIn Finset.univ).card = 2 ^ n - 1 - n ∧
+      H.EdgeDensityLe k ∧
+      2 * k + 1 < 2 ^ (n - 1) ∧
+      AlonTarsiGt a.poly (2 * k + 1) ∧
+      alonTarsiNumber a.poly = 2 ^ (n - 1) := by
+  intro H a k
+  rcases theorem3_completeSimple_alonTarsiGt n (by omega) c hc with ⟨hsimp, hgt, heq⟩
+  have hlt : 2 * k + 1 < 2 ^ (n - 1) := completeSimple_bound_lt_pow n hn
+  have hgt' : AlonTarsiGt a.poly (2 * k + 1) := hgt.mono (by omega)
+  exact ⟨hsimp, completeSimpleHypergraph_edgesIn_univ_card n,
+    completeSimpleHypergraph_edgeDensityLe n (by omega), hlt, hgt', heq⟩
+
+/-- Existence of `n` distinct nonzero elements in `GF(2^m)` whenever `n < 2^m`. -/
+theorem exists_inj_nonzero_GF2_pow (m : ℕ) (hm : 1 ≤ m) (n : ℕ) (hn : n < 2 ^ m) :
+    letI : Fact (Nat.Prime 2) := ⟨by decide⟩
+    ∃ c : Fin n → GaloisField 2 m, (∀ i, c i ≠ 0) ∧ Function.Injective c := by
+  classical
+  have : Fact (Nat.Prime 2) := ⟨by decide⟩
+  have hcard : Nat.card (GaloisField 2 m) = 2 ^ m :=
+    GaloisField.card 2 m (by omega)
+  have hpos : 0 < 2 ^ m := Nat.two_pow_pos m
+  have : Finite (GaloisField 2 m) := Nat.finite_of_card_ne_zero (by omega)
+  let _ : Fintype (GaloisField 2 m) := Fintype.ofFinite _
+  have hfcard : Fintype.card (GaloisField 2 m) = 2 ^ m := by
+    rw [← Nat.card_eq_fintype_card]; exact hcard
+  have herase : (Finset.univ.erase (0 : GaloisField 2 m)).card = 2 ^ m - 1 := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, hfcard]
+  have hsub : n ≤ (Finset.univ.erase (0 : GaloisField 2 m)).card := by omega
+  rcases Finset.exists_subset_card_eq hsub with ⟨s, hs_sub, hs_card⟩
+  let e : Fin n ≃ s := (Fintype.equivFinOfCardEq (by simpa using hs_card)).symm
+  refine ⟨fun i => (e i).val, ?_, ?_⟩
+  · intro i
+    exact (Finset.mem_erase.mp (hs_sub (e i).property)).1
+  · intro i j hij
+    exact e.injective (Subtype.ext hij)
+
+/-- **Theorem 3 (Concrete Fully-Unbalanced `H_4` over `GF(8) = GaloisField 2 3`):** -/
+theorem theorem3_H4_GF8_fullyUnbalanced :
+    letI : Fact (Nat.Prime 2) := ⟨by decide⟩
+    ∃ (c : Fin 4 → GaloisField 2 3) (hc : ∀ i, c i ≠ 0),
+      let H := completeSimpleHypergraph 4
+      let a := completeSimpleCoeffs 4 c hc
+      H.IsSimple ∧
+        H.EdgeDensityLe 3 ∧
+        a.IsFullyUnbalanced ∧
+        AlonTarsiGt a.poly 7 ∧
+        alonTarsiNumber a.poly = 8 := by
+  have : Fact (Nat.Prime 2) := ⟨by decide⟩
+  rcases exists_inj_nonzero_GF2_pow 3 (by decide) 4 (by decide) with ⟨c, hc, hinj⟩
+  exact ⟨c, hc, theorem3_H4_fullyUnbalanced c hc hinj⟩
+
+/-! ## Section 5: Closed Conjecture Predicates & Direct Negations (Conjecture 4 & Conjecture 28) -/
+
+/-- **Conjecture 4** (`\label{conj:1}` of `arXiv:2501.00157`, EJC 33(3) #P3.74) over a field `F`:
+every finite loop-free hypergraph `H` with `ed(H) ≤ k` satisfies `AT(p_H) ≤ 2k + 1`
+for every hypergraph polynomial `p_H` over `F`. -/
+def Conjecture4Over (F : Type*) [Field F] : Prop :=
+  ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
+    (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
+    H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
+
+/-- **Conjecture 4 restricted to simple hypergraphs** over a field `F`. -/
+def SimpleConjecture4Over (F : Type*) [Field F] : Prop :=
+  ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
+    (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
+    H.IsSimple → H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
+
+/-- **Conjecture 28** (`\label{conj:weak}`, fully unbalanced) over a field `F`:
+every finite loop-free hypergraph `H` with `ed(H) ≤ k` satisfies `AT(p_H) ≤ 2k + 1`
+for every fully unbalanced hypergraph polynomial `p_H` over `F`. -/
+def Conjecture28Over (F : Type*) [Field F] : Prop :=
+  ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
+    (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
+    a.IsFullyUnbalanced → H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
+
+/-- **Conjecture 28 restricted to simple hypergraphs** over a field `F`. -/
+def SimpleConjecture28Over (F : Type*) [Field F] : Prop :=
+  ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
+    (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
+    H.IsSimple → a.IsFullyUnbalanced → H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
+
+lemma exists_two_ne_zero_of_three_le_card {F : Type*} [Fintype F] [Zero F]
+    (hcard : 3 ≤ Fintype.card F) :
+    ∃ c₁ c₂ : F, c₁ ≠ 0 ∧ c₂ ≠ 0 ∧ c₁ ≠ c₂ := by
+  classical
+  have herase : 2 ≤ (Finset.univ.erase (0 : F)).card := by
+    rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
+    omega
+  rcases Finset.one_lt_card.mp (by omega : 1 < (Finset.univ.erase (0 : F)).card) with
+    ⟨c₁, hc₁, c₂, hc₂, hne⟩
+  exact ⟨c₁, c₂, (Finset.mem_erase.mp hc₁).1, (Finset.mem_erase.mp hc₂).1, hne⟩
+
+/-- **Direct Disproof of Simple Conjecture 4 in Every Positive Characteristic:** -/
+theorem not_simpleConjecture4_charP
+    (p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p] :
+    ¬ SimpleConjecture4Over F := by
+  intro hconj
+  rcases theorem2_universal_simple_disproof p (F := F) 3 with ⟨s, hs, a, hsimp, hed, hgt⟩
+  exact hconj (Vps p s) (Fin s → ZMod p) (Hps p s hs) a 1 hsimp hed hgt
+
+/-- **Direct Disproof of Conjecture 4 in Every Positive Characteristic:** -/
+theorem not_conjecture4_charP
+    (p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p] :
+    ¬ Conjecture4Over F := by
+  intro hconj
+  exact not_simpleConjecture4_charP p F (fun V E _ _ _ H a k _ hed => hconj V E H a k hed)
+
+/-- **Direct Disproof of Simple Conjecture 28 in Every Positive Characteristic (`|F| ≥ 3`):** -/
+theorem not_simpleConjecture28_charP
+    (p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p]
+    (h2 : ∃ c₁ c₂ : F, c₁ ≠ 0 ∧ c₂ ≠ 0 ∧ c₁ ≠ c₂) :
+    ¬ SimpleConjecture28Over F := by
+  intro hconj
+  rcases h2 with ⟨c₁, c₂, hc₁, hc₂, hneq⟩
+  rcases theorem2_universal_simple_fullyUnbalanced p (F := F) c₁ c₂ hc₁ hc₂ hneq 3 with
+    ⟨s, hs, a, hsimp, hed, hunbal, hgt⟩
+  exact hconj (Vps p s) (Fin s → ZMod p) (Hps p s hs) a 1 hsimp hunbal hed hgt
+
+/-- **Direct Disproof of Simple Conjecture 28 over Any Finite Field of Size `≥ 3`:** -/
+theorem not_simpleConjecture28_charP_of_card
+    (p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [Fintype F] [CharP F p]
+    (hcard : 3 ≤ Fintype.card F) :
+    ¬ SimpleConjecture28Over F :=
+  not_simpleConjecture28_charP p F (exists_two_ne_zero_of_three_le_card hcard)
+
+/-- **Direct Disproof of Conjecture 28 in Every Positive Characteristic (`|F| ≥ 3`):** -/
+theorem not_conjecture28_charP
+    (p : ℕ) [Fact p.Prime] (F : Type*) [Field F] [CharP F p]
+    (h2 : ∃ c₁ c₂ : F, c₁ ≠ 0 ∧ c₂ ≠ 0 ∧ c₁ ≠ c₂) :
+    ¬ Conjecture28Over F := by
+  intro hconj
+  exact not_simpleConjecture28_charP p F h2
+    (fun V E _ _ _ H a k _ hunbal hed => hconj V E H a k hunbal hed)
+
+/-- Over `ZMod 2`, no loop-free hypergraph with a nonempty edge set admits a
+fully unbalanced coefficient assignment (since `(ZMod 2)ˣ = {1}`). -/
+theorem not_isFullyUnbalanced_ZMod2
+    {V E : Type*} (H : Hypergraph V E) (a : HypergraphCoeffs H (ZMod 2))
+    (hne : Nonempty E) :
+    ¬ a.IsFullyUnbalanced := by
+  intro hunbal
+  rcases hne with ⟨e⟩
+  rcases hunbal e with ⟨u, hu, v, hv, hne_uv⟩
+  have h1 : a.coeff e u = 1 := by
+    rcases zmod2_eq_zero_or_one (a.coeff e u) with h0 | h1
+    · exact absurd h0 (a.coeff_ne_zero e u hu)
+    · exact h1
+  have h2 : a.coeff e v = 1 := by
+    rcases zmod2_eq_zero_or_one (a.coeff e v) with h0 | h1
+    · exact absurd h0 (a.coeff_ne_zero e v hv)
+    · exact h1
+  exact hne_uv (h1.trans h2.symm)
+
+/-- **Vacuity of Conjecture 28 over `F₂ = ZMod 2`:**
+For nonempty `E`, no polynomial is fully unbalanced; for empty `E`, `a.poly = 1` has
+only the zero monomial. Hence `Conjecture28Over (ZMod 2)` holds vacuously. -/
+theorem conjecture28_vacuous_F2 : Conjecture28Over (ZMod 2) := by
+  intro V E _ _ _ H a k hunbal _ hgt
+  by_cases hE : Nonempty E
+  · exact not_isFullyUnbalanced_ZMod2 H a hE hunbal
+  · have : IsEmpty E := not_nonempty_iff.mp hE
+    have hpoly : a.poly = 1 := by
+      unfold HypergraphCoeffs.poly
+      simp
+    have h0 : (0 : V →₀ ℕ) ∈ a.poly.support := by
+      rw [hpoly, MvPolynomial.support_one]
+      exact Finset.mem_singleton_self 0
+    rcases hgt.2 0 h0 with ⟨v, hv⟩
+    simp at hv
+
+theorem simpleConjecture28_vacuous_F2 : SimpleConjecture28Over (ZMod 2) :=
+  fun V E _ _ _ H a k _ hunbal hed => conjecture28_vacuous_F2 V E H a k hunbal hed
+
+/-! ## Section 6: Universal Minimality Theorems (Arbitrary Field, Arbitrary Characteristic) -/
+
+lemma HypergraphCoeffs.monomial_le_card_edges
+    {V E F : Type*} [Fintype E] [CommRing F]
+    {H : Hypergraph V E} (a : HypergraphCoeffs H F)
+    {m : V →₀ ℕ} (hm : m ∈ a.poly.support) (v : V) :
+    m v ≤ Fintype.card E := by
+  have hw := a.poly_isHomogeneous (MvPolynomial.mem_support_iff.mp hm)
+  rw [Finsupp.weight_apply] at hw
+  have hsum : m.sum (fun _ e => e) = Fintype.card E := by simpa using hw
+  by_cases hv : v ∈ m.support
+  · calc m v ≤ ∑ w ∈ m.support, m w := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hv
+      _ = m.sum (fun _ e => e) := rfl
+      _ = Fintype.card E := hsum
+  · rw [Finsupp.notMem_support_iff.mp hv]
+    exact Nat.zero_le _
+
+/-- **True Minimality Theorem 1 (`|V| < 3` or `|E| < 3`):**
+Over EVERY field `F` (of arbitrary characteristic), NO loop-free hypergraph with `|V| < 3`
+or `|E| < 3` can violate Conjecture 4. Thus `(x₀ + x₁ + 2x₂)³` over `ZMod 3`
+(`|V| = 3, |E| = 3`) is strictly minimal in both vertex count and edge count simultaneously. -/
+theorem no_counterexample_small_V_or_E
+    {V E F : Type*} [Fintype V] [Fintype E] [DecidableEq V] [Field F]
+    (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ)
+    (hed : H.EdgeDensityLe k)
+    (hsmall : Fintype.card V < 3 ∨ Fintype.card E < 3) :
+    ¬ AlonTarsiGt a.poly (2 * k + 1) := by
+  intro hgt
+  rcases MvPolynomial.support_nonempty.mpr hgt.1 with ⟨m, hm⟩
+  rcases hgt.2 m hm with ⟨v, hv⟩
+  have hleE : m v ≤ Fintype.card E := a.monomial_le_card_edges hm v
+  have hposE : 1 ≤ Fintype.card E := by omega
+  have hneE : Nonempty E := Fintype.card_pos_iff.mp (by omega)
+  rcases hneE with ⟨e₀⟩
+  have hVge2 : 2 ≤ Fintype.card V :=
+    le_trans (H.card_ge_two e₀) (by simpa using Finset.card_le_univ (H.edge e₀))
+  have hVne : (Finset.univ : Finset V).Nonempty :=
+    Finset.card_pos.mp (by rw [Finset.card_univ]; omega)
+  have hed_univ : Fintype.card E ≤ k * Fintype.card V := by
+    have h := hed Finset.univ hVne
+    have huniv : H.edgesIn Finset.univ = Finset.univ := by
+      ext e; simp [Hypergraph.edgesIn]
+    rw [huniv, Finset.card_univ, Finset.card_univ] at h
+    exact h
+  rcases hsmall with hVlt | hElt
+  · have hVeq2 : Fintype.card V = 2 := by omega
+    rw [hVeq2] at hed_univ
+    omega
+  · have hkpos : 1 ≤ k := by
+      by_contra hk0
+      have : k = 0 := by omega
+      subst this
+      simp at hed_univ
+      omega
+    omega
+
+lemma HypergraphCoeffs.linearForm_support_mem
+    {V E F : Type*} [CommRing F]
+    {H : Hypergraph V E} (a : HypergraphCoeffs H F) (e : E)
+    {m : V →₀ ℕ} (hm : m ∈ (a.linearForm e).support) :
+    ∃ w ∈ H.edge e, m = Finsupp.single w 1 := by
+  classical
+  unfold HypergraphCoeffs.linearForm at hm
+  have hsub := MvPolynomial.support_sum hm
+  rw [Finset.mem_biUnion] at hsub
+  rcases hsub with ⟨w, hw, hwm⟩
+  rw [show C (a.coeff e w) * (X w : MvPolynomial V F) =
+      MvPolynomial.monomial (Finsupp.single w 1) (a.coeff e w) by
+        rw [← pow_one (X w), MvPolynomial.C_mul_X_pow_eq_monomial]] at hwm
+  exact ⟨w, hw, Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hwm)⟩
+
+lemma HypergraphCoeffs.prod_linearForm_monomial_le_deg
+    {V E F : Type*} [DecidableEq V] [CommRing F]
+    {H : Hypergraph V E} (a : HypergraphCoeffs H F) (s : Finset E) :
+    ∀ m ∈ (∏ e ∈ s, a.linearForm e).support, ∀ v : V,
+      m v ≤ (s.filter (fun e => v ∈ H.edge e)).card := by
+  classical
+  induction s using Finset.induction with
+  | empty =>
+    intro m hm v
+    rw [Finset.prod_empty] at hm
+    have hm' : m ∈ (MvPolynomial.monomial (0 : V →₀ ℕ) (1 : F)).support := by
+      simpa [MvPolynomial.monomial_zero'] using hm
+    have hm0 : m = 0 := Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hm')
+    subst hm0
+    simp
+  | insert e s he ih =>
+    intro m hm v
+    rw [Finset.prod_insert he] at hm
+    have hmul := MvPolynomial.support_mul _ _ hm
+    rw [Finset.mem_add] at hmul
+    rcases hmul with ⟨m₁, hm₁, m₂, hm₂, rfl⟩
+    rcases a.linearForm_support_mem e hm₁ with ⟨w, hw, rfl⟩
+    have ih₂ := ih m₂ hm₂ v
+    rw [Finset.filter_insert]
+    by_cases hv : v ∈ H.edge e
+    · have he_not : e ∉ s.filter (fun e => v ∈ H.edge e) := by
+        intro h; exact he (Finset.mem_filter.mp h).1
+      simp only [hv, ↓reduceIte]
+      rw [Finset.card_insert_of_notMem he_not]
+      have h1 : (Finsupp.single w 1) v ≤ 1 := by
+        by_cases hwv : w = v
+        · subst hwv; simp
+        · rw [Finsupp.single_eq_of_ne (Ne.symm hwv)]; exact Nat.zero_le 1
+      rw [add_apply]
+      omega
+    · simp only [hv, ↓reduceIte]
+      have hwv : w ≠ v := fun heq => hv (heq ▸ hw)
+      rw [add_apply, Finsupp.single_eq_of_ne (Ne.symm hwv), zero_add]
+      exact ih₂
+
+lemma HypergraphCoeffs.monomial_le_vertex_deg
+    {V E F : Type*} [Fintype E] [DecidableEq V] [CommRing F]
+    {H : Hypergraph V E} (a : HypergraphCoeffs H F)
+    {m : V →₀ ℕ} (hm : m ∈ a.poly.support) (v : V) :
+    m v ≤ (Finset.univ.filter (fun e : E => v ∈ H.edge e)).card :=
+  a.prod_linearForm_monomial_le_deg Finset.univ m hm v
+
+lemma finsupp_eq_single_of_sum_eq {V : Type*} {m : V →₀ ℕ} {v : V} {d : ℕ}
+    (hsum : m.sum (fun _ e => e) = d) (hle : d ≤ m v) :
+    m = Finsupp.single v d := by
+  classical
+  ext w
+  by_cases hw : w = v
+  · rw [hw, Finsupp.single_eq_same]
+    by_cases hv : v ∈ m.support
+    · have hle' : m v ≤ d := by
+        calc m v ≤ ∑ u ∈ m.support, m u := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hv
+          _ = d := hsum
+      omega
+    · have hv0 : m v = 0 := Finsupp.notMem_support_iff.mp hv
+      omega
+  · rw [Finsupp.single_eq_of_ne hw]
+    by_contra hne0
+    have hw_mem : w ∈ m.support := Finsupp.mem_support_iff.mpr hne0
+    have hv_mem : v ∈ m.support := by
+      rw [Finsupp.mem_support_iff]
+      intro h0
+      have hd0 : d = 0 := by omega
+      have hge : 1 ≤ m w := Nat.pos_of_ne_zero hne0
+      have hle' : m w ≤ d := by
+        calc m w ≤ ∑ u ∈ m.support, m u := Finset.single_le_sum (fun _ _ => Nat.zero_le _) hw_mem
+          _ = d := hsum
+      omega
+    have hpair : ({v, w} : Finset V) ⊆ m.support := by
+      intro u hu
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+      rcases hu with rfl | rfl <;> assumption
+    have hsum_ge : m v + m w ≤ d := by
+      calc m v + m w = ∑ u ∈ ({v, w} : Finset V), m u := by
+            rw [Finset.sum_pair (Ne.symm hw)]
+        _ ≤ ∑ u ∈ m.support, m u :=
+            Finset.sum_le_sum_of_subset_of_nonneg hpair (fun _ _ _ => Nat.zero_le _)
+        _ = d := hsum
+    omega
+
+/-- **True Vertex-Minimality Theorem 2 (No Simple Counterexample on `|V| ≤ 3`):**
+Over EVERY field `F` (of arbitrary characteristic), NO **simple** loop-free hypergraph
+on `|V| ≤ 3` vertices can violate Conjecture 4. Thus the complete simple hypergraph `H_4`
+on `|V| = 4` vertices is strictly vertex-minimal among all simple counterexamples. -/
+theorem no_simple_counterexample_cardV_le_three
+    {V E F : Type*} [Fintype V] [Fintype E] [DecidableEq V] [Field F]
+    (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ)
+    (hsimp : H.IsSimple) (hed : H.EdgeDensityLe k)
+    (hV : Fintype.card V ≤ 3) :
+    ¬ AlonTarsiGt a.poly (2 * k + 1) := by
+  classical
+  by_cases hsmall : Fintype.card V < 3 ∨ Fintype.card E < 3
+  · exact no_counterexample_small_V_or_E H a k hed hsmall
+  push Not at hsmall
+  have hV3 : Fintype.card V = 3 := by omega
+  have hEge3 : 3 ≤ Fintype.card E := hsmall.2
+  have hEle4 : Fintype.card E ≤ 4 := by
+    let φV : V ≃ Fin 3 := Fintype.equivFinOfCardEq hV3
+    let f : E → {s : Finset (Fin 3) // 2 ≤ s.card} :=
+      fun e => ⟨(H.edge e).map φV.toEmbedding, by simpa using H.card_ge_two e⟩
+    have hf : Function.Injective f := by
+      intro e₁ e₂ h
+      have hmap : (H.edge e₁).map φV.toEmbedding = (H.edge e₂).map φV.toEmbedding :=
+        congrArg Subtype.val h
+      have hedge : H.edge e₁ = H.edge e₂ := by
+        ext v
+        have hv := Finset.ext_iff.mp hmap (φV v)
+        simpa using hv
+      exact hsimp hedge
+    have hcard4 : Fintype.card {s : Finset (Fin 3) // 2 ≤ s.card} = 4 := by decide
+    exact (Fintype.card_le_of_injective f hf).trans hcard4.le
+  intro hgt
+  rcases MvPolynomial.support_nonempty.mpr hgt.1 with ⟨m₀, hm₀⟩
+  rcases hgt.2 m₀ hm₀ with ⟨v₀, hv₀⟩
+  have h2k1_le : 2 * k + 1 ≤ Fintype.card E := le_trans hv₀ (a.monomial_le_card_edges hm₀ v₀)
+  have hVne : (Finset.univ : Finset V).Nonempty :=
+    Finset.card_pos.mp (by rw [Finset.card_univ]; omega)
+  have hed_univ : Fintype.card E ≤ k * 3 := by
+    have h := hed Finset.univ hVne
+    have huniv : H.edgesIn Finset.univ = Finset.univ := by
+      ext e; simp [Hypergraph.edgesIn]
+    rw [huniv, Finset.card_univ, Finset.card_univ, hV3] at h
+    exact h
+  have hE3 : Fintype.card E = 3 := by omega
+  have hk1 : k = 1 := by omega
+  subst hk1
+  by_cases huniv_mem : ∃ e₃ : E, H.edge e₃ = Finset.univ
+  · rcases huniv_mem with ⟨e₃, he₃⟩
+    have hE2 : (Finset.univ.erase e₃).card = 2 := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, hE3]
+    rcases Finset.card_eq_two.mp hE2 with ⟨e₁, e₂, he₁₂, herase_eq⟩
+    have he₁₃ : e₁ ≠ e₃ := by
+      have : e₁ ∈ Finset.univ.erase e₃ := herase_eq ▸ Finset.mem_insert_self e₁ {e₂}
+      exact (Finset.mem_erase.mp this).1
+    have he₂₃ : e₂ ≠ e₃ := by
+      have : e₂ ∈ Finset.univ.erase e₃ := herase_eq ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self e₂)
+      exact (Finset.mem_erase.mp this).1
+    have hedge_card2 : ∀ e : E, e ≠ e₃ → (H.edge e).card = 2 := by
+      intro e he
+      have hne : H.edge e ≠ Finset.univ := fun h => he (hsimp (h.trans he₃.symm))
+      have hlt : (H.edge e).card < 3 := by
+        have hss : H.edge e ⊂ Finset.univ := (Finset.subset_univ _).ssubset_of_ne hne
+        have := Finset.card_lt_card hss
+        rw [Finset.card_univ, hV3] at this
+        exact this
+      have hge := H.card_ge_two e
+      omega
+    have hc1 : (Finset.univ \ H.edge e₁).card = 1 := by
+      rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, hV3, hedge_card2 e₁ he₁₃]
+    have hc2 : (Finset.univ \ H.edge e₂).card = 1 := by
+      rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, hV3, hedge_card2 e₂ he₂₃]
+    rcases Finset.card_eq_one.mp hc1 with ⟨z, hz_eq⟩
+    rcases Finset.card_eq_one.mp hc2 with ⟨y, hy_eq⟩
+    have hmem_e₁ : ∀ v : V, v ∈ H.edge e₁ ↔ v ≠ z := by
+      intro v
+      have hiff : v ∈ Finset.univ \ H.edge e₁ ↔ v = z := by rw [hz_eq, Finset.mem_singleton]
+      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and] at hiff
+      tauto
+    have hmem_e₂ : ∀ v : V, v ∈ H.edge e₂ ↔ v ≠ y := by
+      intro v
+      have hiff : v ∈ Finset.univ \ H.edge e₂ ↔ v = y := by rw [hy_eq, Finset.mem_singleton]
+      simp only [Finset.mem_sdiff, Finset.mem_univ, true_and] at hiff
+      tauto
+    have hyz : y ≠ z := by
+      intro hyz_eq
+      apply he₁₂
+      apply hsimp
+      ext v
+      rw [hmem_e₁, hmem_e₂, hyz_eq]
+    let f : V → Polynomial F := fun v =>
+      if v = y then Polynomial.X else if v = z then 1 else 0
+    let φ : MvPolynomial V F →+* Polynomial F := MvPolynomial.eval₂Hom Polynomial.C f
+    have hφ_lin : ∀ e : E, φ (a.linearForm e) = ∑ v ∈ H.edge e, Polynomial.C (a.coeff e v) * f v := by
+      intro e
+      unfold HypergraphCoeffs.linearForm
+      rw [map_sum]
+      refine Finset.sum_congr rfl (fun v _ => ?_)
+      simp [φ]
+    have hφ1 : φ (a.linearForm e₁) = Polynomial.C (a.coeff e₁ y) * Polynomial.X := by
+      rw [hφ_lin]
+      have hy1 : y ∈ H.edge e₁ := (hmem_e₁ y).mpr hyz
+      rw [Finset.sum_eq_single y]
+      · simp [f]
+      · intro v hv hvy
+        have hvz : v ≠ z := (hmem_e₁ v).mp hv
+        simp [f, hvy, hvz]
+      · intro hy; exact absurd hy1 hy
+    have hφ2 : φ (a.linearForm e₂) = Polynomial.C (a.coeff e₂ z) := by
+      rw [hφ_lin]
+      have hz2 : z ∈ H.edge e₂ := (hmem_e₂ z).mpr (Ne.symm hyz)
+      rw [Finset.sum_eq_single z]
+      · simp [f, Ne.symm hyz]
+      · intro v hv hvz
+        have hvy : v ≠ y := (hmem_e₂ v).mp hv
+        simp [f, hvy, hvz]
+      · intro hz; exact absurd hz2 hz
+    have hφ3 : φ (a.linearForm e₃) =
+        Polynomial.C (a.coeff e₃ y) * Polynomial.X + Polynomial.C (a.coeff e₃ z) := by
+      rw [hφ_lin, he₃]
+      have hsub : ({y, z} : Finset V) ⊆ Finset.univ := Finset.subset_univ _
+      rw [← Finset.sum_subset hsub]
+      · rw [Finset.sum_pair hyz]
+        simp [f, Ne.symm hyz]
+      · intro v _ hv
+        simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hv
+        simp [f, hv.1, hv.2]
+    have hpoly_eq : a.poly = a.linearForm e₃ * (a.linearForm e₁ * a.linearForm e₂) := by
+      unfold HypergraphCoeffs.poly
+      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ e₃), herase_eq,
+        Finset.prod_pair he₁₂]
+    have hφ_poly : φ a.poly =
+        Polynomial.C (a.coeff e₃ y * a.coeff e₁ y * a.coeff e₂ z) * Polynomial.X ^ 2 +
+        Polynomial.C (a.coeff e₃ z * a.coeff e₁ y * a.coeff e₂ z) * Polynomial.X := by
+      rw [hpoly_eq, map_mul, map_mul, hφ3, hφ1, hφ2]
+      simp only [map_mul]
+      ring
+    have hcoeff2_ne : (φ a.poly).coeff 2 ≠ 0 := by
+      rw [hφ_poly, Polynomial.coeff_add, Polynomial.coeff_C_mul_X_pow, Polynomial.coeff_C_mul_X]
+      simp only [↓reduceIte, show (2 : ℕ) ≠ 1 by decide, add_zero]
+      exact mul_ne_zero (mul_ne_zero
+        (a.coeff_ne_zero e₃ y (by simp [he₃]))
+        (a.coeff_ne_zero e₁ y ((hmem_e₁ y).mpr hyz)))
+        (a.coeff_ne_zero e₂ z ((hmem_e₂ z).mpr (Ne.symm hyz)))
+    have hcoeff2_zero : (φ a.poly).coeff 2 = 0 := by
+      have hexp : a.poly = ∑ m ∈ a.poly.support, MvPolynomial.monomial m (a.poly.coeff m) :=
+        a.poly.as_sum
+      rw [hexp, map_sum, poly_finset_sum_coeff]
+      refine Finset.sum_eq_zero (fun m hm => ?_)
+      rcases hgt.2 m hm with ⟨v, hv⟩
+      have hw := a.poly_isHomogeneous (MvPolynomial.mem_support_iff.mp hm)
+      rw [Finsupp.weight_apply] at hw
+      have hsum3 : m.sum (fun _ e => e) = 3 := by simpa [hE3] using hw
+      have hm_single : m = Finsupp.single v 3 := finsupp_eq_single_of_sum_eq hsum3 (by omega)
+      rw [hm_single]
+      have hmon : φ (MvPolynomial.monomial (Finsupp.single v 3) (a.poly.coeff (Finsupp.single v 3))) =
+          Polynomial.C (a.poly.coeff (Finsupp.single v 3)) * (f v) ^ 3 := by
+        simp [φ, MvPolynomial.eval₂Hom_monomial]
+      rw [hmon]
+      dsimp [f]
+      split_ifs
+      · rw [Polynomial.coeff_C_mul_X_pow]; simp
+      · simp
+      · simp
+    exact hcoeff2_ne hcoeff2_zero
+  · push Not at huniv_mem
+    have hdeg_le2 : ∀ v : V, (Finset.univ.filter (fun e : E => v ∈ H.edge e)).card ≤ 2 := by
+      intro v
+      have hcard_e : ∀ e : E, (H.edge e).card = 2 := by
+        intro e
+        have hlt : (H.edge e).card < 3 := by
+          have hss : H.edge e ⊂ Finset.univ := (Finset.subset_univ _).ssubset_of_ne (huniv_mem e)
+          have := Finset.card_lt_card hss
+          rw [Finset.card_univ, hV3] at this
+          exact this
+        have hge := H.card_ge_two e
+        omega
+      let g : E → Finset V := fun e => (H.edge e).erase v
+      have hsub : (Finset.univ.filter (fun e : E => v ∈ H.edge e)).image g ⊆
+          (Finset.univ.erase v).image (fun w => ({w} : Finset V)) := by
+        intro s hs
+        rcases Finset.mem_image.mp hs with ⟨e, he, rfl⟩
+        have hv_mem : v ∈ H.edge e := (Finset.mem_filter.mp he).2
+        have hc1 : ((H.edge e).erase v).card = 1 := by
+          rw [Finset.card_erase_of_mem hv_mem, hcard_e e]
+        rcases Finset.card_eq_one.mp hc1 with ⟨w, hw⟩
+        have hw_ne : w ≠ v := by
+          have : w ∈ (H.edge e).erase v := hw ▸ Finset.mem_singleton_self w
+          exact (Finset.mem_erase.mp this).1
+        refine Finset.mem_image.mpr ⟨w, Finset.mem_erase.mpr ⟨hw_ne, Finset.mem_univ w⟩, hw.symm⟩
+      have hinj : Set.InjOn g (Finset.univ.filter (fun e : E => v ∈ H.edge e)) := by
+        intro e₁ he₁ e₂ he₂ hgeq
+        have hv₁ : v ∈ H.edge e₁ := (Finset.mem_filter.mp he₁).2
+        have hv₂ : v ∈ H.edge e₂ := (Finset.mem_filter.mp he₂).2
+        apply hsimp
+        have := congrArg (insert v) hgeq
+        simpa [g, Finset.insert_erase hv₁, Finset.insert_erase hv₂] using this
+      calc (Finset.univ.filter (fun e : E => v ∈ H.edge e)).card
+          = ((Finset.univ.filter (fun e : E => v ∈ H.edge e)).image g).card :=
+            (Finset.card_image_of_injOn hinj).symm
+        _ ≤ ((Finset.univ.erase v).image (fun w => ({w} : Finset V))).card :=
+            Finset.card_le_card hsub
+        _ ≤ (Finset.univ.erase v).card := Finset.card_image_le
+        _ = 2 := by rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_univ, hV3]
+    have hle2 := a.monomial_le_vertex_deg hm₀ v₀
+    have hdeg := hdeg_le2 v₀
+    omega
+
+/-! ## Section 7: Algebraic Disproof for `H_{3,2}` (`|V| = 9, |E| = 9`, simple, `ed = 1`, `{±1}` in char 3) -/
+
+lemma support_X_pow_mul_ge {V F : Type*} [CommRing F]
+    (v : V) (k : ℕ) (p : MvPolynomial V F) {m : V →₀ ℕ}
+    (hm : m ∈ ((X v : MvPolynomial V F) ^ k * p).support) :
+    k ≤ m v := by
+  classical
+  have hmul := MvPolynomial.support_mul _ _ hm
+  rw [Finset.mem_add] at hmul
+  rcases hmul with ⟨m₁, hm₁, m₂, _, rfl⟩
+  rw [MvPolynomial.X_pow_eq_monomial] at hm₁
+  have hm₁_eq : m₁ = Finsupp.single v k :=
+    Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hm₁)
+  subst hm₁_eq
+  simp
+
+lemma charThree_sub_pow_four {R : Type*} [CommRing R] [CharP R 3] (a b : R) :
+    (a - b) ^ 4 = a ^ 3 * (a - b) - b ^ 3 * (a - b) := by
+  have h3 : (3 : R) = 0 := CharP.cast_eq_zero R 3
+  have hsub3 : (a - b) ^ 3 = a ^ 3 - b ^ 3 := by
+    calc (a - b) ^ 3 = a ^ 3 - b ^ 3 - (3 : R) * (a ^ 2 * b - a * b ^ 2) := by ring
+      _ = a ^ 3 - b ^ 3 := by rw [h3, zero_mul, sub_zero]
+  calc (a - b) ^ 4 = (a - b) ^ 3 * (a - b) := by ring
+    _ = (a ^ 3 - b ^ 3) * (a - b) := by rw [hsub3]
+    _ = a ^ 3 * (a - b) - b ^ 3 * (a - b) := by ring
+
+/-- **Theorem 2 (`H_{3,2}` Exact Algebraic Disproof in Every Characteristic-3 Field):**
+`H_{3,2}` has `|V| = 9`, `|E| = 9`, is simple with `ed(H_{3,2}) = 1`, and over EVERY field `F`
+of characteristic 3 satisfies `AT(p_{H_{3,2}}) > 3` (i.e. `4 ≤ AT(p_{H_{3,2}})`). -/
+theorem theorem2_H32_alonTarsiGt
+    {F : Type*} [Field F] [CharP F 3]
+    (c : Fin 5 → F) (hc : ∀ i, c i ≠ 0) :
+    let hs : 2 ≤ 2 := by decide
+    let a := HpsCoeffs 3 2 hs c hc
+    (Hps 3 2 hs).IsSimple ∧
+      (Hps 3 2 hs).EdgeDensityLe 1 ∧
+      AlonTarsiGt a.poly 3 ∧
+      3 < alonTarsiNumber a.poly := by
+  classical
+  intro hs a
+  let φ := ZMod.castHom (dvd_refl 3) F
+  let L₀ : MvPolynomial (Vps 3 2) F := ∑ i : Fin 5, C (c i) * X (Sum.inl i)
+  let S₀ : MvPolynomial (Vps 3 2) F := ∑ j : Fin 2, ∑ b : NZ 3, X (Sum.inr (j, b))
+  let Y : Fin 2 → MvPolynomial (Vps 3 2) F :=
+    fun j => ∑ b : NZ 3, C (φ b.val) * X (Sum.inr (j, b))
+  have h3R : (3 : MvPolynomial (Vps 3 2) F) = 0 := CharP.cast_eq_zero _ 3
+  let D₁ : MvPolynomial (Vps 3 2) F := -(Y 0 ^ 6) - (Y 1 ^ 3 - Y 0 ^ 2 * Y 1) ^ 2
+  let D₀ : MvPolynomial (Vps 3 2) F := Y 0 ^ 2 * (Y 1 ^ 3 - Y 0 ^ 2 * Y 1) ^ 2
+  have hfact : ∀ T : MvPolynomial (Vps 3 2) F,
+      (∏ u : Fin 2 → ZMod 3, (T + ∑ j : Fin 2, C (φ (u j)) * Y j)) =
+        T ^ 9 + D₁ * T ^ 3 + D₀ * T := by
+    intro T
+    let e2 : (Fin 2 → ZMod 3) ≃ ZMod 3 × ZMod 3 :=
+      { toFun := fun u => (u 0, u 1)
+        invFun := fun p i => if i = 0 then p.1 else p.2
+        left_inv := fun u => by ext i; fin_cases i <;> rfl
+        right_inv := fun p => by cases p; rfl }
+    rw [Fintype.prod_equiv e2 _ (fun p : ZMod 3 × ZMod 3 =>
+        T + C (φ p.1) * Y 0 + C (φ p.2) * Y 1) (fun u => by
+          rw [Fin.sum_univ_two]; dsimp [e2]; ring)]
+    rw [Fintype.prod_prod_type_right]
+    have hinner : ∀ u₁ : ZMod 3,
+        (∏ u₀ : ZMod 3, (T + C (φ u₀) * Y 0 + C (φ u₁) * Y 1)) =
+          (T ^ 3 - Y 0 ^ 2 * T) + C (φ u₁) * (Y 1 ^ 3 - Y 0 ^ 2 * Y 1) := by
+      intro u₁
+      have hre : (∏ u₀ : ZMod 3, (T + C (φ u₀) * Y 0 + C (φ u₁) * Y 1)) =
+          ∏ u₀ : ZMod 3, ((T + C (φ u₁) * Y 1) +
+            ZMod.castHom (dvd_refl 3) (MvPolynomial (Vps 3 2) F) u₀ * Y 0) := by
+        refine Finset.prod_congr rfl (fun u₀ _ => ?_)
+        have hcast : C (φ u₀) = ZMod.castHom (dvd_refl 3) (MvPolynomial (Vps 3 2) F) u₀ :=
+          zmod_ringHom_eq (C.comp φ) _ u₀
+        rw [hcast]; ring
+      rw [hre, prod_add_zmod_mul 3]
+      have hpow3 : (T + C (φ u₁) * Y 1) ^ 3 = T ^ 3 + C (φ u₁) * Y 1 ^ 3 := by
+        rw [add_pow_char, mul_pow, ← map_pow]
+        have hu1 : (φ u₁) ^ 3 = φ u₁ := by
+          simpa [φ] using castHom_pow_prime_pow (R := F) 3 1 u₁
+        rw [hu1]
+      rw [hpow3]
+      ring
+    simp_rw [hinner]
+    have houter :
+        (∏ u₁ : ZMod 3, ((T ^ 3 - Y 0 ^ 2 * T) + C (φ u₁) * (Y 1 ^ 3 - Y 0 ^ 2 * Y 1))) =
+          ∏ u₁ : ZMod 3, ((T ^ 3 - Y 0 ^ 2 * T) +
+            ZMod.castHom (dvd_refl 3) (MvPolynomial (Vps 3 2) F) u₁ *
+              (Y 1 ^ 3 - Y 0 ^ 2 * Y 1)) := by
+      refine Finset.prod_congr rfl (fun u₁ _ => ?_)
+      have hcast : C (φ u₁) = ZMod.castHom (dvd_refl 3) (MvPolynomial (Vps 3 2) F) u₁ :=
+        zmod_ringHom_eq (C.comp φ) _ u₁
+      rw [hcast]
+    rw [houter, prod_add_zmod_mul 3]
+    have hcube : (T ^ 3 - Y 0 ^ 2 * T) ^ 3 = T ^ 9 - Y 0 ^ 6 * T ^ 3 := by
+      calc (T ^ 3 - Y 0 ^ 2 * T) ^ 3
+          = T ^ 9 - Y 0 ^ 6 * T ^ 3 -
+              (3 : MvPolynomial (Vps 3 2) F) * (T ^ 7 * Y 0 ^ 2 - T ^ 5 * Y 0 ^ 4) := by ring
+        _ = T ^ 9 - Y 0 ^ 6 * T ^ 3 := by rw [h3R, zero_mul, sub_zero]
+    rw [hcube]
+    dsimp [D₁, D₀]
+    ring
+  let nz1 : NZ 3 := ⟨1, by decide⟩
+  let nz2 : NZ 3 := ⟨2, by decide⟩
+  let u₀ : Vps 3 2 := Sum.inr (0, nz1)
+  let v₀ : Vps 3 2 := Sum.inr (0, nz2)
+  let u₁ : Vps 3 2 := Sum.inr (1, nz1)
+  let v₁ : Vps 3 2 := Sum.inr (1, nz2)
+  have hY_eq : ∀ j : Fin 2, Y j = X (Sum.inr (j, nz1)) - X (Sum.inr (j, nz2)) := by
+    intro j
+    have hpair : (Finset.univ : Finset (NZ 3)) = {nz1, nz2} := by decide
+    have hne12 : nz1 ≠ nz2 := by decide
+    dsimp [Y]
+    rw [hpair, Finset.sum_pair hne12]
+    have hφ1 : φ nz1.val = 1 := map_one φ
+    have hφ2 : φ nz2.val = -1 := by
+      have : (nz2.val : ZMod 3) = -1 := by decide
+      rw [this, map_neg, map_one]
+    rw [hφ1, hφ2, map_one, map_neg, map_one]
+    ring
+  have hY0 : Y 0 = X u₀ - X v₀ := hY_eq 0
+  have hY1 : Y 1 = X u₁ - X v₁ := hY_eq 1
+  have hD0_expand : D₀ = Y 0 ^ 4 * (Y 0 ^ 2 * Y 1 ^ 2 + Y 1 ^ 4) + Y 1 ^ 4 * (Y 0 ^ 2 * Y 1 ^ 2) := by
+    dsimp [D₀]
+    calc Y 0 ^ 2 * (Y 1 ^ 3 - Y 0 ^ 2 * Y 1) ^ 2
+        = Y 0 ^ 4 * (Y 0 ^ 2 * Y 1 ^ 2 + Y 1 ^ 4) + Y 1 ^ 4 * (Y 0 ^ 2 * Y 1 ^ 2) -
+            (3 : MvPolynomial (Vps 3 2) F) * (Y 0 ^ 4 * Y 1 ^ 4) := by ring
+      _ = Y 0 ^ 4 * (Y 0 ^ 2 * Y 1 ^ 2 + Y 1 ^ 4) + Y 1 ^ 4 * (Y 0 ^ 2 * Y 1 ^ 2) := by
+            rw [h3R, zero_mul, sub_zero]
+  have hD0_bound : ∀ q : MvPolynomial (Vps 3 2) F, ∀ m ∈ (D₀ * q).support,
+      ∃ v : Vps 3 2, 3 ≤ m v := by
+    intro q m hm
+    have h4_0 := charThree_sub_pow_four (X u₀ : MvPolynomial (Vps 3 2) F) (X v₀)
+    have h4_1 := charThree_sub_pow_four (X u₁ : MvPolynomial (Vps 3 2) F) (X v₁)
+    have hre :
+        D₀ * q =
+        (X u₀ ^ 3 * ((X u₀ - X v₀) * ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2 + (X u₁ - X v₁) ^ 4) * q) +
+         X v₀ ^ 3 * (-(X u₀ - X v₀) * ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2 + (X u₁ - X v₁) ^ 4) * q)) +
+        (X u₁ ^ 3 * ((X u₁ - X v₁) * ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2) * q) +
+         X v₁ ^ 3 * (-(X u₁ - X v₁) * ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2) * q)) := by
+      rw [hD0_expand, hY0, hY1]
+      calc ((X u₀ - X v₀) ^ 4 * ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2 + (X u₁ - X v₁) ^ 4) +
+              (X u₁ - X v₁) ^ 4 * ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2)) * q
+          = ((X u₀ ^ 3 * (X u₀ - X v₀) - X v₀ ^ 3 * (X u₀ - X v₀)) *
+                ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2 + (X u₁ - X v₁) ^ 4) +
+              (X u₁ ^ 3 * (X u₁ - X v₁) - X v₁ ^ 3 * (X u₁ - X v₁)) *
+                ((X u₀ - X v₀) ^ 2 * (X u₁ - X v₁) ^ 2)) * q := by
+              rw [h4_0]; conv_lhs => arg 1; arg 2; arg 1; rw [h4_1]
+        _ = _ := by ring
+    rw [hre] at hm
+    rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with hA | hB
+    · rcases Finset.mem_union.mp (MvPolynomial.support_add hA) with h1 | h2
+      · exact ⟨u₀, support_X_pow_mul_ge u₀ 3 _ h1⟩
+      · exact ⟨v₀, support_X_pow_mul_ge v₀ 3 _ h2⟩
+    · rcases Finset.mem_union.mp (MvPolynomial.support_add hB) with h3 | h4
+      · exact ⟨u₁, support_X_pow_mul_ge u₁ 3 _ h3⟩
+      · exact ⟨v₁, support_X_pow_mul_ge v₁ 3 _ h4⟩
+  have hY_R : ∀ j : Fin 2, IsRightOnly (Y j) := fun j =>
+    isRightOnly_sum _ _ (fun b _ => (isRightOnly_C _).mul (isRightOnly_X_inr _))
+  have hY_H : ∀ j : Fin 2, (Y j).IsHomogeneous 1 := fun j =>
+    MvPolynomial.IsHomogeneous.sum _ _ _ (fun b _ => by
+      simpa using (MvPolynomial.isHomogeneous_C _ _).mul (MvPolynomial.isHomogeneous_X _ _))
+  have hS₀_R : IsRightOnly S₀ :=
+    isRightOnly_sum _ _ (fun j _ => isRightOnly_sum _ _ (fun b _ => isRightOnly_X_inr _))
+  have hS₀_H : S₀.IsHomogeneous 1 :=
+    MvPolynomial.IsHomogeneous.sum _ _ _ (fun j _ =>
+      MvPolynomial.IsHomogeneous.sum _ _ _ (fun b _ => MvPolynomial.isHomogeneous_X _ _))
+  have hD₁_R : IsRightOnly D₁ :=
+    ((hY_R 0).pow 6).neg.sub ((((hY_R 1).pow 3).sub (((hY_R 0).pow 2).mul (hY_R 1))).pow 2)
+  have hD₁_H : D₁.IsHomogeneous 6 := by
+    have h1 : (Y 0 ^ 6).IsHomogeneous 6 := by simpa using (hY_H 0).pow 6
+    have h2a : (Y 1 ^ 3).IsHomogeneous 3 := by simpa using (hY_H 1).pow 3
+    have h2b : (Y 0 ^ 2 * Y 1).IsHomogeneous 3 := by simpa using ((hY_H 0).pow 2).mul (hY_H 1)
+    have h2 : ((Y 1 ^ 3 - Y 0 ^ 2 * Y 1) ^ 2).IsHomogeneous 6 := by simpa using (h2a.sub h2b).pow 2
+    exact h1.neg.sub h2
+  have hD₀_R : IsRightOnly D₀ :=
+    ((hY_R 0).pow 2).mul ((((hY_R 1).pow 3).sub (((hY_R 0).pow 2).mul (hY_R 1))).pow 2)
+  have hD₀_H : D₀.IsHomogeneous 8 := by
+    have h1 : (Y 0 ^ 2).IsHomogeneous 2 := by simpa using (hY_H 0).pow 2
+    have h2a : (Y 1 ^ 3).IsHomogeneous 3 := by simpa using (hY_H 1).pow 3
+    have h2b : (Y 0 ^ 2 * Y 1).IsHomogeneous 3 := by simpa using ((hY_H 0).pow 2).mul (hY_H 1)
+    have h2 : ((Y 1 ^ 3 - Y 0 ^ 2 * Y 1) ^ 2).IsHomogeneous 6 := by simpa using (h2a.sub h2b).pow 2
+    simpa using h1.mul h2
+  have hpoly : a.poly =
+      ((∑ i : Fin 5, C (c i ^ 9) * X (Sum.inl i) ^ 9) +
+       (∑ i : Fin 5, D₁ * (C (c i ^ 3) * X (Sum.inl i) ^ 3))) +
+      ((∑ i : Fin 5, D₀ * (C (c i) * X (Sum.inl i))) +
+       (S₀ ^ 9 + D₁ * S₀ ^ 3 + D₀ * S₀)) := by
+    have h1 : a.poly = (L₀ + S₀) ^ 9 + D₁ * (L₀ + S₀) ^ 3 + D₀ * (L₀ + S₀) := by
+      unfold HypergraphCoeffs.poly
+      simp_rw [show ∀ u, a.linearForm u =
+          (L₀ + S₀) + ∑ j : Fin 2, C (φ (u j)) * Y j from fun u => by
+        simpa [a, L₀, S₀, Y, φ] using HpsCoeffs_linearForm_eq 3 2 hs c hc u]
+      exact hfact (L₀ + S₀)
+    have hL9 : L₀ ^ 9 = ∑ i : Fin 5, C (c i ^ 9) * X (Sum.inl i) ^ 9 := by
+      have h9eq : (9 : ℕ) = 3 ^ 2 := by decide
+      rw [h9eq]
+      dsimp only [L₀]
+      rw [sum_pow_char_pow 3 2 (Finset.univ : Finset (Fin 5))
+        (fun i => C (c i) * (X (Sum.inl i) : MvPolynomial (Vps 3 2) F))]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [mul_pow, ← map_pow]
+    have h9 : (L₀ + S₀) ^ 9 = (∑ i : Fin 5, C (c i ^ 9) * X (Sum.inl i) ^ 9) + S₀ ^ 9 := by
+      have h9eq : (9 : ℕ) = 3 ^ 2 := by decide
+      have hadd : (L₀ + S₀) ^ 9 = L₀ ^ 9 + S₀ ^ 9 := by
+        rw [h9eq]; exact add_pow_char_pow L₀ S₀ 3 2
+      rw [hadd, hL9]
+    have hL3 : L₀ ^ 3 = ∑ i : Fin 5, C (c i ^ 3) * X (Sum.inl i) ^ 3 := by
+      dsimp only [L₀]
+      have hsum := sum_pow_char_pow 3 1 (Finset.univ : Finset (Fin 5))
+        (fun i => C (c i) * (X (Sum.inl i) : MvPolynomial (Vps 3 2) F))
+      simp only [pow_one] at hsum
+      rw [hsum]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [mul_pow, ← map_pow]
+    have h3 : (L₀ + S₀) ^ 3 = (∑ i : Fin 5, C (c i ^ 3) * X (Sum.inl i) ^ 3) + S₀ ^ 3 := by
+      rw [add_pow_char L₀ S₀ 3, hL3]
+    have hD1L : D₁ * (∑ i : Fin 5, C (c i ^ 3) * X (Sum.inl i) ^ 3) =
+        ∑ i : Fin 5, D₁ * (C (c i ^ 3) * X (Sum.inl i) ^ 3) := Finset.mul_sum _ _ _
+    have hD0L : D₀ * L₀ = ∑ i : Fin 5, D₀ * (C (c i) * X (Sum.inl i)) :=
+      Finset.mul_sum Finset.univ (fun i : Fin 5 => C (c i) * X (Sum.inl i)) D₀
+    rw [h1, h9, h3, mul_add, mul_add, hD1L, hD0L]
+    abel
+  have hATgt : AlonTarsiGt a.poly 3 := by
+    refine ⟨a.poly_ne_zero, fun m hm => ?_⟩
+    rw [hpoly] at hm
+    rcases Finset.mem_union.mp (MvPolynomial.support_add hm) with hAB | hCD
+    · rcases Finset.mem_union.mp (MvPolynomial.support_add hAB) with hA | hB
+      · have h1 := MvPolynomial.support_sum hA
+        rw [Finset.mem_biUnion] at h1
+        rcases h1 with ⟨i, _, hi⟩
+        rw [MvPolynomial.C_mul_X_pow_eq_monomial] at hi
+        have hmeq : m = Finsupp.single (Sum.inl i) 9 :=
+          Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hi)
+        subst hmeq
+        exact ⟨Sum.inl i, by simp⟩
+      · have h1 := MvPolynomial.support_sum hB
+        rw [Finset.mem_biUnion] at h1
+        rcases h1 with ⟨i, _, hi⟩
+        have hmul := MvPolynomial.support_mul _ _ hi
+        rw [Finset.mem_add] at hmul
+        rcases hmul with ⟨m₁, hm₁, m₂, hm₂, rfl⟩
+        rw [MvPolynomial.C_mul_X_pow_eq_monomial] at hm₂
+        have hm₂_eq : m₂ = Finsupp.single (Sum.inl i) 3 :=
+          Finset.mem_singleton.mp (MvPolynomial.support_monomial_subset hm₂)
+        subst hm₂_eq
+        exact ⟨Sum.inl i, by simp [hD₁_R m₁ hm₁ i]⟩
+    · rcases Finset.mem_union.mp (MvPolynomial.support_add hCD) with hC | hD
+      · have h1 := MvPolynomial.support_sum hC
+        rw [Finset.mem_biUnion] at h1
+        rcases h1 with ⟨i, _, hi⟩
+        exact hD0_bound _ m hi
+      · have hR : IsRightOnly (S₀ ^ 9 + D₁ * S₀ ^ 3 + D₀ * S₀) :=
+          ((hS₀_R.pow 9).add (hD₁_R.mul (hS₀_R.pow 3))).add (hD₀_R.mul hS₀_R)
+        have hH1 : (S₀ ^ 9).IsHomogeneous 9 := by simpa using hS₀_H.pow 9
+        have hH2 : (D₁ * S₀ ^ 3).IsHomogeneous 9 := by simpa using hD₁_H.mul (by simpa using hS₀_H.pow 3)
+        have hH3 : (D₀ * S₀).IsHomogeneous 9 := by simpa using hD₀_H.mul hS₀_H
+        have hH : (S₀ ^ 9 + D₁ * S₀ ^ 3 + D₀ * S₀).IsHomogeneous 9 := (hH1.add hH2).add hH3
+        have htot : m.sum (fun _ e => e) = 9 := by
+          have hw := hH (MvPolynomial.mem_support_iff.mp hD)
+          rw [Finsupp.weight_apply] at hw
+          simpa using hw
+        rw [Finsupp.sum_fintype _ _ (fun _ => rfl), Fintype.sum_sum_type] at htot
+        have hl0 : (∑ i : Fin (3 ^ 2 - 2 * (3 - 1)), m (Sum.inl i)) = 0 :=
+          Finset.sum_eq_zero (fun i _ => hR m hD i)
+        rw [hl0, zero_add] at htot
+        have hcard_y : Fintype.card (Fin 2 × NZ 3) = 4 := by
+          rw [Fintype.card_prod, Fintype.card_fin, card_NZ]
+        have hne_y : (Finset.univ : Finset (Fin 2 × NZ 3)).Nonempty :=
+          Finset.card_pos.mp (by rw [Finset.card_univ, hcard_y]; decide)
+        rcases Finset.exists_mem_eq_sup Finset.univ hne_y (fun y => m (Sum.inr y)) with ⟨y₀, _, hy₀⟩
+        have hle_sum : (∑ y : Fin 2 × NZ 3, m (Sum.inr y)) ≤ 4 * m (Sum.inr y₀) := by
+          calc ∑ y : Fin 2 × NZ 3, m (Sum.inr y)
+              ≤ ∑ _y : Fin 2 × NZ 3, Finset.univ.sup (fun y => m (Sum.inr y)) :=
+                Finset.sum_le_sum (fun y _ =>
+                  Finset.le_sup (f := fun y : Fin 2 × NZ 3 => m (Sum.inr y)) (Finset.mem_univ y))
+            _ = 4 * m (Sum.inr y₀) := by
+                rw [Finset.sum_const, Finset.card_univ, hcard_y, smul_eq_mul, ← hy₀]
+        exact ⟨Sum.inr y₀, by omega⟩
+  exact ⟨Hps_isSimple 3 2 hs, Hps_edgeDensityLe 3 2 hs, hATgt,
+    ((alonTarsiGt_iff_lt_alonTarsiNumber (by decide : 1 ≤ 3)).mp hATgt).2⟩
+
+/-- **Theorem 2 (`H_{3,2}` Concrete `{+1, -1}` Fully-Unbalanced Simple `ed = 1` Counterexample over `ZMod 3`):**
+9 vertices, 9 distinct edges, `ed = 1`, all coefficients in `{+1, -1} ⊆ ZMod 3`, fully unbalanced,
+and `AT(p_{H_{3,2}}) > 3` (`4 ≤ AT`). -/
+theorem theorem2_H32_ZMod3_pm1 :
+    let hs : 2 ≤ 2 := by decide
+    let c : Fin 5 → ZMod 3 := ![1, 2, 1, 1, 1]
+    let hc : ∀ i : Fin 5, c i ≠ 0 := by intro i; fin_cases i <;> decide
+    let a := HpsCoeffs 3 2 hs c hc
+    (Hps 3 2 hs).IsSimple ∧
+      (Hps 3 2 hs).EdgeDensityLe 1 ∧
+      a.IsFullyUnbalanced ∧
+      AlonTarsiGt a.poly 3 ∧
+      3 < alonTarsiNumber a.poly := by
+  intro hs c hc a
+  rcases theorem2_H32_alonTarsiGt (F := ZMod 3) c hc with ⟨hsimp, hed, hgt, hlt⟩
+  have h01 : c ⟨0, by decide⟩ ≠ c ⟨1, by decide⟩ := by decide
+  have hunbal : a.IsFullyUnbalanced := HpsCoeffs_isFullyUnbalanced 3 2 hs c hc h01
+  exact ⟨hsimp, hed, hunbal, hgt, hlt⟩
 
 end HypergraphAlonTarsi

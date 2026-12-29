@@ -1,0 +1,8 @@
+[PASS] Test 1: Minimal counterexample (n=3, m=3, F_3, fully unbalanced): ed=1, bound=3, AT=4
+[PASS] Test 2: Parallel F_2 Frobenius (n=4, m=4): ed=1, bound=3, AT=5
+[PASS] Test 3: Vertex-minimal simple Moore H_4 (n=4, |E|=11) over F_2 & fully-unbalanced F_8: ed=11/4, bound=7, AT=8
+[PASS] Test 4: Simple ed=1 fully-unbalanced +-1 counterexample H_{3,2} over F_3 (N=9, |E|=9): ed=1, bound=3, AT=4
+[PASS] Test 5: Simple ed=1 counterexample H_{2,4} over F_2 (and fully-unbalanced F_4) (N=16, |E|=16): ed=1, bound=3, AT=5
+[PASS] Test 6: Inductive linearized polynomial identity verified against brute-force product for (2,3), (3,2), (5,1)
+
+ALL 6 VERIFICATION TESTS PASSED 100%!

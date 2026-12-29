@@ -1,0 +1,20 @@
+# Changelog
+
+Git history and `v1.0.0` are preserved unmodified. All corrections are recorded publicly via new commits and versioned releases.
+
+## [2.0.0] - 2026-12-29
+### Scientific Corrections & Prior-Art Attribution
+- **Acknowledged prior art** for the $(3,3)$ parallel-edge $\mathbb{F}_3$ witness $(x_1+x_2-x_3)^3$: The Omega Institute (`the-omega-institute/trureturing`, commit `4d3f9387`, **2026-10-17**), plus `lefttosolve2/open-math-agents` (2026-11-29), `lean4human` (2026-12-10), and `anthropics/crypto-notes` (2026-12-22). Revoked any priority claim on the parallel-edge $\mathbb{F}_3$ witness.
+- **Corrected factual error on characteristic zero:** Removed the outdated v1.0.0 statement that characteristic zero remained open; cited the December 2026 characteristic-zero proofs (Davis 2026; Wu–Yang `arXiv:2612.29378`; Koutsoutis–Koutsoutis `arXiv:2612.32632`; `anthropics/crypto-notes` Lean Corollary 6.4, Dec 22, 2026).
+- **Reframed headline around original simple-hypergraph results:** Elevated Theorem A (universal simple $\mathrm{ed}(H)=1$ unbounded family $H_{p,s}$ in every char $p \ge 2$) and Theorem B (Moore-determinant complete simple family $H_n$ & vertex-minimal $H_4$) as the repository's primary contributions.
+
+### Formal Verification Upgrades (`lean/MathProof/HypergraphAlonTarsi.lean`, 2,075 → 3,090 lines)
+- Added explicit closed conjecture predicates (`Conjecture4Over`, `SimpleConjecture4Over`, `Conjecture28Over`, `SimpleConjecture28Over`) and direct negations (`not_simpleConjecture4_charP`, `not_simpleConjecture28_charP`, `conjecture28_vacuous_F2`).
+- Formally proved **true vertex-minimality over every field** (`no_simple_counterexample_cardV_le_three`: no simple counterexample on $|V| \le 3$ vertices in any characteristic) and multihypergraph minimality (`no_counterexample_small_V_or_E`: no counterexample with $|V| < 3$ or $|E| < 3$).
+- Formally proved exact edge count and density bound for `H_n` for **all $n \ge 4$** (`theorem3_completeSimple_disproof_all_n`), concrete `GF(8)` instantiation (`theorem3_H4_GF8_fullyUnbalanced`), and purely algebraic char-3 disproof of `H_{3,2}` (`theorem2_H32_ZMod3_pm1`).
+- Updated `scripts/verify_all.py` docstring from v1 numbering (Conj. 1 / 16) to EJC 2026 / v2 numbering (Conj. 4 / 28).
+- Added standardized archival suite (`RESULTS.md`, `PRIOR_ART.md`, `VERIFICATION.md`, `REPRODUCIBILITY.md`, `AUTHORS.md`, `CHANGELOG.md`, `SHA256SUMS`, clean-room logs, GitHub Actions CI). Marked `paper/main.tex` as historical draft superseded by `RESULTS.md`.
+
+## [1.0.0] - 2026-12-29 (Historical Initial Release)
+- Commit: `e37f954cac0903f517551df9375421b6e0eb3a2b` (GitHub release published `2026-12-29T14:44:04Z`).
+- Known errata in v1.0.0 (corrected in v2.0.0): omitted prior art for the $(3,3)$ parallel $\mathbb{F}_3$ example (`trureturing`, 2026-10-17); erroneously stated characteristic zero was still open; did not formalize minimality or general-$n$ density of $H_n$ in Lean; `scripts/RESULT.md` referenced 5 unbundled exploratory scripts.

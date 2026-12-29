@@ -1,0 +1,58 @@
+# Clean-room Lean 4 Verification Log: HypergraphAlonTarsi (v2.0.0)
+Date (UTC): 2026-12-29T17:25:21Z
+Lean version: Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Lake version: Lake version 5.0.0-src+6be762c (Lean version 4.37.1)
+Source SHA256: 6e738153c5e911c3117a73824d990639f1bff33e779250d9c78d9c8a4196d1d4  MathProof/HypergraphAlonTarsi.lean
+
+## Forbidden-token scan
+CLEAN: 0 matches
+
+## Fresh lake build (0 precompiled MathProof .olean)
+⚠ [4275/4276] Built MathProof.HypergraphAlonTarsi (26s)
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Algebra.MvPolynomial.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Algebra.MvPolynomial.CommRing` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.RingTheory.MvPolynomial.Homogeneous` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Data.ZMod.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.FieldTheory.Finite.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.FieldTheory.Finite.GaloisField` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Algebra.Polynomial.Roots` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.LinearAlgebra.Matrix.Determinant.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.RingTheory.Localization.FractionRing` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.FinCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [4276/4276] Ran MathProof.HypergraphAlonTarsi:irArts
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Algebra.MvPolynomial.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Algebra.MvPolynomial.CommRing` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.RingTheory.MvPolynomial.Homogeneous` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Data.ZMod.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.FieldTheory.Finite.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.FieldTheory.Finite.GaloisField` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Algebra.Polynomial.Roots` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.LinearAlgebra.Matrix.Determinant.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.RingTheory.Localization.FractionRing` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: MathProof/HypergraphAlonTarsi.lean: imports `Mathlib.Tactic.FinCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+Build completed successfully (4276 jobs).
+
+## Axiom audit (#print axioms)
+'HypergraphAlonTarsi.not_simpleConjecture4_charP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.not_simpleConjecture28_charP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.not_simpleConjecture28_charP_of_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.conjecture28_vacuous_F2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.simpleConjecture28_vacuous_F2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.theorem2_universal_simple_disproof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.theorem2_universal_simple_fullyUnbalanced' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'HypergraphAlonTarsi.theorem2_H32_ZMod3_pm1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.theorem3_completeSimple_disproof_all_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.theorem3_H4_GF8_fullyUnbalanced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.no_simple_counterexample_cardV_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.no_counterexample_small_V_or_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HypergraphAlonTarsi.theorem1_minimal_ZMod3' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,3 @@
+# Historical Note on `paper/main.tex`
+
+The file `paper/main.tex` from `v1.0.0` (commit `e37f954cac0903f517551df9375421b6e0eb3a2b`) is preserved in git history (`v1.0.0`) but is **superseded** by [`../RESULTS.md`](../RESULTS.md) and [`../PRIOR_ART.md`](../PRIOR_ART.md). In particular, `v1.0.0`'s `paper/main.tex` omitted the 2026-10-17 `trureturing` prior art for the $(3,3)$ parallel $\mathbb{F}_3$ witness and erroneously claimed characteristic zero remained open. Per our archival policy, we do not expand draft papers here; refer to `RESULTS.md` and `lean/MathProof/HypergraphAlonTarsi.lean` as the authoritative reference.

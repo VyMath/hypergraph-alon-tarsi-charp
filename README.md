@@ -1,23 +1,34 @@
-# Disproof of the Hypergraph Alon–Tarsi Conjectures in Positive Characteristic
+# Simple Hypergraphs of Edge Density 1 with Unbounded Alon–Tarsi Number in Every Positive Characteristic
 
-This repository provides a complete, **pure-kernel Lean 4 formal disproof** (2,075 lines, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) and independent Python/SymPy verification of **Conjecture 4 (`\label{conj:1}`)** and **Conjecture 28 (`\label{conj:weak}`)** of Anholcer, Bosek, Gutowski, Lasoń, Przybyło, Serra, Tuczyński, Vena, and Zając, *"Alon–Tarsi for hypergraphs"*, *The Electronic Journal of Combinatorics* **33**(3), #P3.74 (2026), `arXiv:2501.00157`.
+This repository provides a **pure-kernel Lean 4 formal proof** (`lean/MathProof/HypergraphAlonTarsi.lean`, **3,090 lines**, `0 sorry`, `0 native_decide`, standard axioms only) establishing that **Conjecture 4** and **Conjecture 28** of Anholcer et al. (*Alon–Tarsi for Hypergraphs*, *Electron. J. Combin.* **33**(3) #P3.74, 2026; `arXiv:2501.00157v2`) fail **even for simple hypergraphs** in **every positive characteristic $p > 0$**, with unbounded gap at fixed edge density $\mathrm{ed}(H) = 1$.
 
-## Main Theorems (All Formally Verified in Lean 4)
-1. **Theorem 1 (Parallel Frobenius & Provably Minimal Counterexample):** Conjecture 4 fails over **every** field $\mathbb{F}$ of positive characteristic $p > 0$ (and Conjecture 28 fails whenever $|\mathbb{F}| \ge 3$, while holding vacuously over $\mathbb{F}_2$), with unbounded gap $\mathrm{AT} = p^r + 1$ at $\mathrm{ed}(H) = 1$. The minimal counterexample over all hypergraphs and fields is $(x_1 + x_2 + 2x_3)^3 \in \mathbb{F}_3[x_1,x_2,x_3]$ ($|V|=|E|=3$, $\mathrm{ed}=1$, fully unbalanced, $\mathrm{AT}=4 > 3$).
-2. **Theorem 2 (Universal SIMPLE, $\mathrm{ed}(H)=1$, Fully Unbalanced Disproof in Every Char $p > 0$):** For every prime $p \ge 2$, every field $\mathbb{F}$ of characteristic $p$, and every $s \ge 2$, we construct a **simple** hypergraph $H_{p,s}$ on $N = p^s$ vertices with $p^s$ distinct edges, exact edge density $\mathrm{ed}(H_{p,s}) = 1$, fully unbalanced polynomial whenever $|\mathbb{F}| \ge 3$, and
+Combined with the December 2026 resolution of Conjecture 4 in characteristic zero via Saxton's permanent conjecture (Davis 2026; Wu–Yang `arXiv:2612.29378`; Koutsoutis–Koutsoutis `arXiv:2612.32632`; Lean-verified in `anthropics/crypto-notes`, Dec 22, 2026), these results establish a sharp **characteristic-zero vs. every-positive-characteristic dichotomy** even for simple hypergraphs of edge density $1$.
+
+## Prior-Art Notice (Important Correction from v1.0.0)
+- **Prior art for the $(3,3)$ parallel-edge $\mathbb{F}_3$ witness:** The parallel-edge multihypergraph counterexample $(x_1 + x_2 - x_3)^3 \in \mathbb{F}_3[x_1, x_2, x_3]$ refuting Conjectures 4 and 28 was **first published on 2026-10-17** by The Omega Institute (`the-omega-institute/trureturing`, commit [`4d3f9387`](https://github.com/the-omega-institute/trureturing/commit/4d3f93874f81ae6061ee104d1a1b7982028948b9)), and also appeared in `lefttosolve2/open-math-agents` (2026-11-29), `lean4human` (2026-12-10), and `anthropics/crypto-notes` (2026-12-22). `trureturing` explicitly left **simple-hypergraph variants** open. We make **no** first-discovery claim for the $(3,3)$ parallel-edge $\mathbb{F}_3$ example.
+- **Characteristic zero is solved (not open):** v1.0.0 erroneously stated that characteristic zero remains open; this has been corrected across all current documents (see [`PRIOR_ART.md`](PRIOR_ART.md) and [`CHANGELOG.md`](CHANGELOG.md)).
+
+## Main Original Contributions (All Formally Verified in Lean 4)
+1. **Universal Simple, $\mathrm{ed}(H) = 1$, Fully Unbalanced Family in Every Positive Characteristic (`theorem2_universal_simple_disproof`, `theorem2_universal_simple_fullyUnbalanced`, `not_simpleConjecture4_charP`, `not_simpleConjecture28_charP`):**
+   For every prime $p \ge 2$, every field $\mathbb{F}$ of characteristic $p$, and every $s \ge 2$, we construct a **simple** hypergraph $H_{p,s}$ on $p^s$ vertices with $p^s$ distinct edges, exact edge density $\mathrm{ed}(H_{p,s}) = 1$, fully unbalanced polynomial whenever $|\mathbb{F}| \ge 3$, and
    $$\mathrm{AT}(p_{H_{p,s}}) \ge 1 + \left\lceil \frac{p^s}{s(p-1) + 1} \right\rceil \xrightarrow{s \to \infty} \infty.$$
-   Smallest instances: $H_{3,2}$ ($N=9$, $\pm 1$ coeffs over $\mathbb{F}_3$, $\mathrm{AT}=4 > 3$) and $H_{2,4}$ ($N=16$, over $\mathbb{F}_2$/$\mathbb{F}_4$, $\mathrm{AT}=5 > 3$).
-3. **Theorem 3 (Vertex-Minimal Simple Counterexample via Moore Determinant, Char 2):** The complete simple hypergraph $H_n = ([n], \{e \subseteq [n] : |e| \ge 2\})$ over characteristic $2$ has exact $\mathrm{AT}(p_{H_n}) = 2^{n-1}$ vs. $2\lceil \mathrm{ed}(H_n) \rceil + 1 \sim 2^{n+1}/n$, giving a vertex-minimal simple counterexample at $n = 4$ ($|E|=11$, $\mathrm{ed}=11/4$, bound $= 7$, $\mathrm{AT}=8$; fully unbalanced over $\mathbb{F}_8$).
+   In particular, Conjecture 4 fails for simple hypergraphs over every positive-characteristic field, and Conjecture 28 fails for simple hypergraphs over every positive-characteristic field with $|\mathbb{F}| \ge 3$ (while holding vacuously over $\mathbb{F}_2$, proved in `conjecture28_vacuous_F2`). The minimal $\pm 1$ simple $\mathrm{ed}=1$ instance $H_{3,2}$ ($|V|=|E|=9$) is also proved in Lean (`theorem2_H32_ZMod3_pm1`: $\mathrm{AT} > 3$).
+2. **Vertex-Minimal Simple Counterexample & General-$n$ Complete Simple Family in Char 2 (`theorem3_completeSimple_disproof_all_n`, `theorem3_H4_GF8_fullyUnbalanced`, `no_simple_counterexample_cardV_le_three`):**
+   Using the Moore determinant, the complete simple hypergraph $H_n = ([n], \{e \subseteq [n] : |e| \ge 2\})$ over any characteristic-2 field satisfies $|E| = 2^n - 1 - n$, $\mathrm{ed}(H_n) = (2^n - 1 - n)/n$, and $\mathrm{AT}(p_{H_n}) = 2^{n-1} > 2\lceil \mathrm{ed}(H_n)\rceil + 1$ for all $n \ge 4$. At $n = 4$ (over $\mathbb{F}_2$ and fully unbalanced over $\mathbb{F}_8 = \mathrm{GF}(2^3)$), $|V| = 4$ is **provably vertex-minimal among all simple counterexamples over every field of arbitrary characteristic** (`no_simple_counterexample_cardV_le_three`).
+3. **Background / Comparison (Parallel Frobenius & Multihypergraph Minimality):**
+   We also formalize the general char-$p$ parallel Frobenius family $(\sum c_i x_i)^{p^r}$ and prove true multihypergraph minimality `no_counterexample_small_V_or_E` (no counterexample exists with $|V| < 3$ or $|E| < 3$ over any field).
 
-*Note:* Characteristic zero ($\mathbb{Q}, \mathbb{R}, \mathbb{C}$) remains open; our counterexamples show that Conjectures 4 and 28 must be restricted to characteristic zero (or sufficiently large characteristic).
+## Key Documents
+- [`RESULTS.md`](RESULTS.md) — Exact mathematical statements, Lean declarations, scope, and limitations.
+- [`PRIOR_ART.md`](PRIOR_ART.md) — Detailed chronological prior-art audit and A–F originality classification.
+- [`VERIFICATION.md`](VERIFICATION.md) — Clean-room Lean 4 build results and `#print axioms` output.
+- [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) — Independent verification instructions.
+- [`CHANGELOG.md`](CHANGELOG.md) — Full version history and v1.0.0 errata.
+- [`AUTHORS.md`](AUTHORS.md) — Authorship and AI-assistance disclosure.
+- [`SHA256SUMS`](SHA256SUMS) — Cryptographic digests of all files.
 
-## Independent Verification
+## Quick Verification
 ```bash
-cd lean
-lake exe cache get
-lake build MathProof.HypergraphAlonTarsi
-```
-Or run the standalone Python verification suite:
-```bash
-python3 scripts/verify_all.py
+cd lean && lake exe cache get && lake build MathProof.HypergraphAlonTarsi
+cd ../scripts && python3 verify_all.py
 ```

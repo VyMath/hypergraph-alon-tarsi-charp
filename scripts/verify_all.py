@@ -1,7 +1,7 @@
 """
 Independent, self-contained verification of all counterexamples disproving
-Conjecture 1 and Conjecture 16 (conj:weak) of Anholcer et al.,
-"Alon--Tarsi for hypergraphs", arXiv:2501.00157 / EJC 33(3) P3.74 (2026).
+Conjecture 4 and Conjecture 28 (EJC 33(3) #P3.74, 2026; arXiv:2501.00157v2)
+of Anholcer et al., "Alon--Tarsi for hypergraphs".
 """
 import sympy as sp
 
