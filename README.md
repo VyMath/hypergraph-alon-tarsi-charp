@@ -1,5 +1,7 @@
 # Simple Hypergraphs of Edge Density 1 with Unbounded Alon–Tarsi Number in Every Positive Characteristic
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25777468.svg)](https://doi.org/10.5281/zenodo.25777468)
+
 This repository provides a **pure-kernel Lean 4 formal proof** (`lean/MathProof/HypergraphAlonTarsi.lean`, **3,090 lines**, `0 sorry`, `0 native_decide`, standard axioms only) establishing that **Conjecture 4** and **Conjecture 28** of Anholcer et al. (*Alon–Tarsi for Hypergraphs*, *Electron. J. Combin.* **33**(3) #P3.74, 2026; `arXiv:2501.00157v2`) fail **even for simple hypergraphs** in **every positive characteristic $p > 0$**, with unbounded gap at fixed edge density $\mathrm{ed}(H) = 1$.
 
 Combined with the December 2026 resolution of Conjecture 4 in characteristic zero via Saxton's permanent conjecture (Davis 2026; Wu–Yang `arXiv:2612.29378`; Koutsoutis–Koutsoutis `arXiv:2612.32632`; Lean-verified in `anthropics/crypto-notes`, Dec 22, 2026), these results establish a sharp **characteristic-zero vs. every-positive-characteristic dichotomy** even for simple hypergraphs of edge density $1$.

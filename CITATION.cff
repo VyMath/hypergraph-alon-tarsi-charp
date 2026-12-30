@@ -8,6 +8,7 @@ authors:
 repository-code: "https://github.com/VyMath/hypergraph-alon-tarsi-charp"
 version: 2.0.1
 date-released: 2026-12-30
+doi: 10.5281/zenodo.25777468
 license: MIT
 keywords:
   - Alon-Tarsi number
