@@ -4,5 +4,7 @@
 [PASS] Test 4: Simple ed=1 fully-unbalanced +-1 counterexample H_{3,2} over F_3 (N=9, |E|=9): ed=1, bound=3, AT=4
 [PASS] Test 5: Simple ed=1 counterexample H_{2,4} over F_2 (and fully-unbalanced F_4) (N=16, |E|=16): ed=1, bound=3, AT=5
 [PASS] Test 6: Inductive linearized polynomial identity verified against brute-force product for (2,3), (3,2), (5,1)
+[PASS] Test 7: H_n ceiling/floor regression verified for n=4,5,6,7 (exhaustive ed) and n=4..30 (ceil((2^n-1-n)/n) = floor((2^n-2)/n), 2k+1 < 2^(n-1))
+[PASS] Test 8: H_{p,s} small-case regression verified for (p,s) in {(2,2),(2,3),(2,4),(3,2),(3,3),(5,2)} (simple, exact ed=1, linearized AT bound)
 
-ALL 6 VERIFICATION TESTS PASSED 100%!
+ALL 8 VERIFICATION TESTS PASSED 100%!

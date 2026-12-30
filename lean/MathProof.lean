@@ -1,1 +1,3 @@
-import MathProof.HypergraphAlonTarsi
+module
+
+public import MathProof.HypergraphAlonTarsi

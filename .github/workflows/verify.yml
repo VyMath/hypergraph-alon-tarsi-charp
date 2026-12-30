@@ -19,13 +19,18 @@ jobs:
         working-directory: lean
         run: |
           lake exe cache get
-          lake build MathProof.HypergraphAlonTarsi
+          lake build
       - name: Audit forbidden tokens and axioms
         working-directory: lean
         run: |
-          ! grep -nE '^[[:space:]]*(sorry|admit|axiom|unsafe)\b|\bnative_decide\b' MathProof/HypergraphAlonTarsi.lean | grep -vE '^[0-9]+:[[:space:]]*(--|/-|\*)'
+          ! grep -nE '^[[:space:]]*(sorry|admit|axiom|unsafe)\b|\bnative_decide\b' MathProof/HypergraphAlonTarsi.lean Solution.lean | grep -vE ':[0-9]+:[[:space:]]*(--|/-|\*)'
           lake env lean --stdin << 'LEAN'
-          import MathProof.HypergraphAlonTarsi
+          import Solution
+          #print axioms HypergraphAlonTarsi.unbounded_simple_ed1_charP
+          #print axioms HypergraphAlonTarsi.unbounded_simple_ed1_fullyUnbalanced_charP
+          #print axioms HypergraphAlonTarsi.completeSimple_char2_disproof_all_n
+          #print axioms HypergraphAlonTarsi.simple_alonTarsi_le_of_cardV_le_three
+          #print axioms HypergraphAlonTarsi.Hps_edgeDensity_eq_one
           #print axioms HypergraphAlonTarsi.not_simpleConjecture4_charP
           #print axioms HypergraphAlonTarsi.not_simpleConjecture28_charP
           #print axioms HypergraphAlonTarsi.theorem2_universal_simple_disproof

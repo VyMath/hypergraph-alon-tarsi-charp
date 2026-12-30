@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "HypergraphAlonTarsi.unbounded_simple_ed1_charP",
+    "HypergraphAlonTarsi.unbounded_simple_ed1_fullyUnbalanced_charP",
+    "HypergraphAlonTarsi.completeSimple_char2_disproof_all_n",
+    "HypergraphAlonTarsi.simple_alonTarsi_le_of_cardV_le_three"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

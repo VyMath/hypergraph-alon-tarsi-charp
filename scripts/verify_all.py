@@ -171,7 +171,7 @@ def test_5_H24_simple_ed1_F2_F4():
 
 def test_6_linearized_identity_general():
     # Verify inductive linearized factorization identity F_s(T) = prod_{u in F_p^s} (T + sum u_j Y_j)
-    # directly against brute-force product for (p,s) in {(2,3), (3,2), (5,1), (5,2)}
+    # directly against brute-force product for (p,s) in {(2,3), (3,2), (5,1)}
     for p, s in [(2, 3), (3, 2), (5, 1)]:
         T = sp.Symbol('T')
         Ys = sp.symbols(f'Y1:{s+1}')
@@ -194,6 +194,80 @@ def test_6_linearized_identity_general():
         assert (P_bf - F).as_dict() == {}, f"Mismatch at p={p}, s={s}!"
     print("[PASS] Test 6: Inductive linearized polynomial identity verified against brute-force product for (2,3), (3,2), (5,1)")
 
+def test_7_Hn_ceiling_floor_regression():
+    # Regression test for H_n exact density and ceiling/floor formula (RESULTS.md L25 audit):
+    # ed(H_n) = (2^n - 1 - n) / n, and ceil(ed(H_n)) = floor((2^n - 2) / n) = (2^n - 2) // n.
+    expected = {
+        4: (11, sp.Rational(11, 4), 3, 7, 8),
+        5: (26, sp.Rational(26, 5), 6, 13, 16),
+        6: (57, sp.Rational(57, 6), 10, 21, 32),
+        7: (120, sp.Rational(120, 7), 18, 37, 64),
+    }
+    for n, (exp_E, exp_ed, exp_k, exp_bnd, exp_at) in expected.items():
+        masks = [m for m in range(1, 1 << n) if m.bit_count() >= 2]
+        assert len(masks) == exp_E == (2**n - 1 - n)
+        assert len(set(masks)) == len(masks)
+        ed = exact_ed(n, masks)
+        assert ed == exp_ed == sp.Rational(2**n - 1 - n, n)
+        k_ceil = int(sp.ceiling(ed))
+        k_floor = (2**n - 2) // n
+        assert k_ceil == k_floor == exp_k
+        assert 2 * k_floor + 1 == exp_bnd < exp_at == 2**(n - 1)
+    # Explicitly confirm rational (2^n - 2)/n != floor((2^n - 2)/n) when n does not divide (2^n - 2)
+    assert sp.Rational(2**4 - 2, 4) == sp.Rational(7, 2) != 3
+    assert sp.Rational(2**6 - 2, 6) == sp.Rational(31, 3) != 10
+    # Extended arithmetic check for 4 <= n <= 30
+    for n in range(4, 31):
+        ed = sp.Rational(2**n - 1 - n, n)
+        k = (2**n - 2) // n
+        assert int(sp.ceiling(ed)) == k
+        assert 2 * k + 1 < 2**(n - 1)
+    print("[PASS] Test 7: H_n ceiling/floor regression verified for n=4,5,6,7 (exhaustive ed) and n=4..30 (ceil((2^n-1-n)/n) = floor((2^n-2)/n), 2k+1 < 2^(n-1))")
+
+def test_8_Hps_small_cases_regression():
+    # Regression test for H_{p,s} simplicity, exact ed=1 attainment, and AT lower bound across small (p, s)
+    cases = [(2, 2), (2, 3), (2, 4), (3, 2), (3, 3), (5, 2)]
+    for p, s in cases:
+        N = p**s
+        m_y = s * (p - 1)
+        n_x = N - m_y
+        assert n_x >= 2, f"Core too small for p={p}, s={s}"
+        # Build all p^s edges as y-masks (every edge contains all n_x core x-vertices)
+        y_masks = []
+        # Enumerate u in F_p^s
+        def enum_u(idx, cur):
+            if idx == s:
+                ymask = 0
+                bit = 0
+                for j in range(s):
+                    for a in range(1, p):
+                        if (1 + cur[j] * a) % p != 0:
+                            ymask |= (1 << bit)
+                        bit += 1
+                assert n_x + ymask.bit_count() >= 2
+                y_masks.append(ymask)
+                return
+            for val in range(p):
+                enum_u(idx + 1, cur + [val])
+        enum_u(0, [])
+        assert len(y_masks) == N
+        assert len(set(y_masks)) == N, f"Not simple for p={p}, s={s}"
+        # Exact ed(H_{p,s}) = 1: any X missing a core x-vertex has E(X)=empty,
+        # so checking all 2^(m_y) subsets of y-vertices together with all n_x core vertices is exact.
+        max_num, max_den = 0, 1
+        for sub in range(1 << m_y):
+            cnt = sum(1 for e in y_masks if (e & sub) == e)
+            sz = n_x + sub.bit_count()
+            assert cnt <= sz, f"ed > 1 at p={p}, s={s}, sub={sub}"
+            if cnt * max_den > max_num * sz:
+                max_num, max_den = cnt, sz
+        # Full vertex set attains |E(V)| / |V| = p^s / p^s = 1
+        assert max_num == max_den and N == len(y_masks)
+        lb_at = 1 + int(sp.ceiling(sp.Rational(N, m_y + 1)))
+        if s >= 4 or (p, s) in {(3, 3), (5, 2)}:
+            assert lb_at > 3, f"Expected linearized bound > 3 for p={p}, s={s}, got {lb_at}"
+    print("[PASS] Test 8: H_{p,s} small-case regression verified for (p,s) in {(2,2),(2,3),(2,4),(3,2),(3,3),(5,2)} (simple, exact ed=1, linearized AT bound)")
+
 if __name__ == '__main__':
     test_1_minimal_f3_parallel()
     test_2_f2_parallel()
@@ -201,4 +275,6 @@ if __name__ == '__main__':
     test_4_H32_simple_ed1_F3()
     test_5_H24_simple_ed1_F2_F4()
     test_6_linearized_identity_general()
-    print("\nALL 6 VERIFICATION TESTS PASSED 100%!")
+    test_7_Hn_ceiling_floor_regression()
+    test_8_Hps_small_cases_regression()
+    print("\nALL 8 VERIFICATION TESTS PASSED 100%!")

@@ -1,11 +1,13 @@
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.CommRing
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.Data.ZMod.Basic
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.FieldTheory.Finite.GaloisField
+module
+
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -13,28 +15,40 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 
+public section
+
 /-!
 # Disproof of the Hypergraph Alon–Tarsi Conjectures in Every Positive Characteristic
 
 This file formally disproves **Conjecture 4** (`\label{conj:1}`) and **Conjecture 28**
 (`\label{conj:weak}`, the weaker fully-unbalanced version) of
 M. Anholcer, B. Bosek, G. Gutowski, M. Lasoń, J. Przybyło, O. Serra, M. Tuczyński, L. Vena,
-and M. Zając, *"Alon–Tarsi for hypergraphs"*, `arXiv:2501.00157` (EJC 33(3), P3.74, 2026),
-over every field of positive characteristic `p > 0`:
+and M. Zając, *"Alon–Tarsi for hypergraphs"*, *Electron. J. Combin.* **33**(3) (2026), #P3.74
+(`doi:10.37236/15173`; `arXiv:2501.00157v2`), over every field of positive characteristic `p > 0`.
+
+**Prior-art note:** The parallel-edge witness `(x₀ + x₁ - x₂)³` over `F₃` refuting Conjectures 4
+and 28 was first published by The Omega Institute (`the-omega-institute/trureturing`, commit
+`4d3f9387`, 2026-10-17), which explicitly left simple-hypergraph and characteristic-zero variants
+open; Conjecture 4 in characteristic zero was proved in December 2026 (see `PRIOR_ART.md`).
+The primary original contributions formalized here are the universal **simple** `ed(H) = 1`
+unbounded family `H_{p,s}` (Theorem 2), the char-2 Moore-determinant complete simple family `H_n`
+(Theorem 3), and the all-field vertex-minimality theorem (`|V| ≤ 3`).
 
 * **Theorem 1** (`theorem1_parallel_general`, `theorem1_parallel_fullyUnbalanced`,
-  `theorem1_minimal_ZMod3`): Parallel-edge family with `ed(H) = 1` and `AT(p_H) = p^r + 1 → ∞`
+  `theorem1_minimal_ZMod3`): Parallel-edge family (background comparison extending the
+  `trureturing` `(3,3)` witness) with `ed(H) = 1` and `AT(p_H) = p^r + 1 → ∞`
   over every field of characteristic `p > 0` (refuting Conjecture 4), and fully unbalanced
   whenever `|F| ≥ 3` (refuting Conjecture 28; note that Conjecture 28 is vacuous over `F₂`
-  because `F₂ˣ = {1}`), including the strictly minimal counterexample `(x₀ + x₁ + 2x₂)³` over
-  `ZMod 3` (`|V| = 3, |E| = 3`, fully unbalanced, `ed(H) = 1`, `AT = 4 > 3`).
+  because `F₂ˣ = {1}`), including the strictly minimal multihypergraph counterexample
+  `(x₀ + x₁ + 2x₂)³` over `ZMod 3` (`|V| = 3, |E| = 3`, fully unbalanced, `ed(H) = 1`, `AT = 4 > 3`).
 * **Theorem 2** (`theorem2_Hps_monomial_bound`, `theorem2_Hps_alonTarsiGt`,
-  `theorem2_universal_simple_disproof`, `theorem2_universal_simple_fullyUnbalanced`,
-  `theorem2_Hps_s4_disproof`): Universal **simple** hypergraph family `H_{p,s}` with
-  `ed(H_{p,s}) = 1`, `AT(p_{H_{p,s}}) ≥ 1 + ⌈p^s / (s*(p-1) + 1)⌉ → ∞` in every positive
-  characteristic `p` (refuting Conjecture 4 for simple hypergraphs of edge density 1), and
-  fully unbalanced whenever `|F| ≥ 3` (refuting Conjecture 28 for simple hypergraphs of edge
-  density 1).
+  `Hps_edgeDensity_eq_one`, `theorem2_universal_simple_disproof`,
+  `theorem2_universal_simple_fullyUnbalanced`, `theorem2_Hps_s4_disproof`):
+  Universal **simple** hypergraph family `H_{p,s}` with exact `ed(H_{p,s}) = 1`
+  (`EdgeDensityLe 1` and `|E(V)| = |V| = p^s > 0`),
+  `AT(p_{H_{p,s}}) ≥ 1 + ⌈p^s / (s*(p-1) + 1)⌉ → ∞` in every positive characteristic `p`
+  (refuting Conjecture 4 for simple hypergraphs of edge density 1), and fully unbalanced
+  whenever `|F| ≥ 3` (refuting Conjecture 28 for simple hypergraphs of edge density 1).
 * **Theorem 3** (`moore_det_eq_prod_nonempty`, `theorem3_completeSimple_alonTarsiGt`,
   `theorem3_H4_ZMod2`, `theorem3_H4_fullyUnbalanced`): Complete simple hypergraph `H_n` in
   characteristic 2 via the Moore determinant identity, yielding `AT(p_{H_n}) = 2^(n-1)`, and
@@ -66,16 +80,16 @@ structure Hypergraph (V E : Type*) where
   card_ge_two : ∀ e : E, 2 ≤ (edge e).card
 
 /-- A hypergraph is *simple* if it has no repeated (parallel) edges. -/
-def Hypergraph.IsSimple {V E : Type*} (H : Hypergraph V E) : Prop :=
+@[expose] def Hypergraph.IsSimple {V E : Type*} (H : Hypergraph V E) : Prop :=
   Function.Injective H.edge
 
 /-- The edges of `H` contained in a vertex subset `X ⊆ V`, counted with multiplicity. -/
-def Hypergraph.edgesIn {V E : Type*} [Fintype E] [DecidableEq V]
+@[expose] def Hypergraph.edgesIn {V E : Type*} [Fintype E] [DecidableEq V]
     (H : Hypergraph V E) (X : Finset V) : Finset E :=
   Finset.univ.filter (fun e => H.edge e ⊆ X)
 
 /-- `ed(H) ≤ k` (equivalently `⌈ed(H)⌉ ≤ k`): for every nonempty `X ⊆ V`, `|E(X)| ≤ k * |X|`. -/
-def Hypergraph.EdgeDensityLe {V E : Type*} [Fintype E] [DecidableEq V]
+@[expose] def Hypergraph.EdgeDensityLe {V E : Type*} [Fintype E] [DecidableEq V]
     (H : Hypergraph V E) (k : ℕ) : Prop :=
   ∀ X : Finset V, X.Nonempty → (H.edgesIn X).card ≤ k * X.card
 
@@ -85,34 +99,34 @@ structure HypergraphCoeffs {V E : Type*} (H : Hypergraph V E) (F : Type*) [Semir
   coeff_ne_zero : ∀ e : E, ∀ v ∈ H.edge e, coeff e v ≠ 0
 
 /-- The linear factor `∑_{v ∈ e} a_{e,v} x_v` for edge `e`. -/
-noncomputable def HypergraphCoeffs.linearForm {V E F : Type*} [CommRing F]
+@[expose] noncomputable def HypergraphCoeffs.linearForm {V E F : Type*} [CommRing F]
     {H : Hypergraph V E} (a : HypergraphCoeffs H F) (e : E) : MvPolynomial V F :=
   ∑ v ∈ H.edge e, C (a.coeff e v) * X v
 
 /-- The hypergraph polynomial `p_H(x) = ∏_{e ∈ E} (∑_{v ∈ e} a_{e,v} x_v)`. -/
-noncomputable def HypergraphCoeffs.poly {V E F : Type*} [Fintype E] [CommRing F]
+@[expose] noncomputable def HypergraphCoeffs.poly {V E F : Type*} [Fintype E] [CommRing F]
     {H : Hypergraph V E} (a : HypergraphCoeffs H F) : MvPolynomial V F :=
   ∏ e : E, a.linearForm e
 
 /-- An edge `e` is *unbalanced* in `a` if not all its coefficients are equal
 (Section 2, L158/L244 of `arXiv:2501.00157`). -/
-def HypergraphCoeffs.IsEdgeUnbalanced {V E F : Type*} [Semiring F]
+@[expose] def HypergraphCoeffs.IsEdgeUnbalanced {V E F : Type*} [Semiring F]
     {H : Hypergraph V E} (a : HypergraphCoeffs H F) (e : E) : Prop :=
   ∃ u ∈ H.edge e, ∃ v ∈ H.edge e, a.coeff e u ≠ a.coeff e v
 
 /-- A hypergraph polynomial is *fully unbalanced* if every edge is unbalanced. -/
-def HypergraphCoeffs.IsFullyUnbalanced {V E F : Type*} [Semiring F]
+@[expose] def HypergraphCoeffs.IsFullyUnbalanced {V E F : Type*} [Semiring F]
     {H : Hypergraph V E} (a : HypergraphCoeffs H F) : Prop :=
   ∀ e : E, a.IsEdgeUnbalanced e
 
 /-- `AlonTarsiGt p B` asserts `p ≠ 0` and every nonzero monomial `m ∈ p.support` has some
 variable `v` with exponent `m v ≥ B`, i.e., `AT(p) > B` (for homogeneous `p`). -/
-def AlonTarsiGt {V F : Type*} [CommRing F] (p : MvPolynomial V F) (B : ℕ) : Prop :=
+@[expose] def AlonTarsiGt {V F : Type*} [CommRing F] (p : MvPolynomial V F) (B : ℕ) : Prop :=
   p ≠ 0 ∧ ∀ m ∈ p.support, ∃ v : V, B ≤ m v
 
 /-- The Alon–Tarsi number `AT(p) = 1 + min_{m ∈ supp(p)} max_{v ∈ V} m(v)`
 (for a nonzero homogeneous polynomial `p`, where `S(p) = p.support`). -/
-noncomputable def alonTarsiNumber {V F : Type*} [Fintype V] [CommRing F]
+@[expose] noncomputable def alonTarsiNumber {V F : Type*} [Fintype V] [CommRing F]
     (p : MvPolynomial V F) : ℕ :=
   if h : p.support.Nonempty then
     p.support.inf' h (fun m => Finset.univ.sup (fun v => m v)) + 1
@@ -264,7 +278,7 @@ lemma castHom_pow_prime_pow {R : Type*} [Ring R] (p : ℕ) [Fact p.Prime] [CharP
 /-! ## Section 1: Theorem 1 (Parallel Edges in Every Positive Characteristic & Minimal `ZMod 3`) -/
 
 /-- The parallel-edge hypergraph on `Fin n` consisting of `n` copies of the full edge `Finset.univ`. -/
-def parallelHypergraph (n : ℕ) (hn : 2 ≤ n) : Hypergraph (Fin n) (Fin n) where
+@[expose] def parallelHypergraph (n : ℕ) (hn : 2 ≤ n) : Hypergraph (Fin n) (Fin n) where
   edge _ := Finset.univ
   card_ge_two _ := by simpa using hn
 
@@ -289,7 +303,7 @@ theorem parallelHypergraph_edgeDensity_tight (n : ℕ) (hn : 2 ≤ n) :
   simp
 
 /-- Uniform coefficient assignment `c : Fin n → F` on all `n` parallel copies. -/
-def parallelCoeffs {n : ℕ} (hn : 2 ≤ n) {F : Type*} [Semiring F]
+@[expose] def parallelCoeffs {n : ℕ} (hn : 2 ≤ n) {F : Type*} [Semiring F]
     (c : Fin n → F) (hc : ∀ i, c i ≠ 0) :
     HypergraphCoeffs (parallelHypergraph n hn) F where
   coeff _ v := c v
@@ -504,7 +518,7 @@ lemma prod_add_zmod_mul {R : Type*} [CommRing R] (p : ℕ) [Fact p.Prime] [CharP
   exact hspec
 
 /-- A polynomial in `MvPolynomial (α ⊕ β) F` depends only on the right (`β`) variables. -/
-def IsRightOnly {α β F : Type*} [CommRing F] (q : MvPolynomial (α ⊕ β) F) : Prop :=
+@[expose] def IsRightOnly {α β F : Type*} [CommRing F] (q : MvPolynomial (α ⊕ β) F) : Prop :=
   ∀ m ∈ q.support, ∀ i : α, m (Sum.inl i) = 0
 
 lemma isRightOnly_zero {α β F : Type*} [CommRing F] :
@@ -826,7 +840,7 @@ lemma card_Vps (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) :
   omega
 
 /-- Decidable membership predicate for edges of `H_{p,s}`. -/
-def hpsMem (p s : ℕ) (u : Fin s → ZMod p) : Vps p s → Prop
+@[expose] def hpsMem (p s : ℕ) (u : Fin s → ZMod p) : Vps p s → Prop
   | Sum.inl _ => True
   | Sum.inr (j, a) => 1 + u j * a.val ≠ 0
 
@@ -839,7 +853,7 @@ instance (p s : ℕ) (u : Fin s → ZMod p) : DecidablePred (hpsMem p s u) := by
     exact inferInstanceAs (Decidable (1 + u j * a.val ≠ 0))
 
 /-- The universal simple hypergraph `H_{p,s}` on `p^s` vertices with `p^s` edges. -/
-def Hps (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) : Hypergraph (Vps p s) (Fin s → ZMod p) where
+@[expose] def Hps (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) : Hypergraph (Vps p s) (Fin s → ZMod p) where
   edge u := Finset.univ.filter (hpsMem p s u)
   card_ge_two u := by
     have hp : 2 ≤ p := (Fact.out : p.Prime).two_le
@@ -1045,8 +1059,19 @@ theorem Hps_edgeDensity_tight (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) :
   unfold Hypergraph.edgesIn
   simp [ZMod.card]
 
+/-- Exact edge density `ed(H_{p,s}) = 1`: `H_{p,s}` satisfies the upper bound `|E(X)| ≤ |X|`
+for every nonempty `X ⊆ V`, and the full vertex set `Finset.univ` is nonempty (`|V| = p^s > 0`)
+and attains `|E(V)| = |V|`, so `max_{∅ ≠ X ⊆ V} |E(X)| / |X| = 1` exactly. -/
+theorem Hps_edgeDensity_eq_one (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) :
+    (Hps p s hs).EdgeDensityLe 1 ∧
+      0 < Fintype.card (Vps p s) ∧
+      ((Hps p s hs).edgesIn Finset.univ).card = Fintype.card (Vps p s) := by
+  refine ⟨Hps_edgeDensityLe p s hs, ?_, Hps_edgeDensity_tight p s hs⟩
+  rw [card_Vps p s hs]
+  exact pow_pos (Fact.out : p.Prime).pos s
+
 /-- Hypergraph polynomial coefficients for `H_{p,s}` over any field `F` of characteristic `p`. -/
-def HpsCoeffs (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) {F : Type*} [Field F] [CharP F p]
+@[expose] def HpsCoeffs (p s : ℕ) [Fact p.Prime] (hs : 2 ≤ s) {F : Type*} [Field F] [CharP F p]
     (c : Fin (p ^ s - s * (p - 1)) → F) (hc : ∀ i, c i ≠ 0) :
     HypergraphCoeffs (Hps p s hs) F where
   coeff u v :=
@@ -1374,7 +1399,7 @@ theorem theorem2_Hps_s4_disproof
 /-! ## Section 3: Theorem 3 (Moore Determinant `H_n` & Vertex-Minimal `H_4` in Char 2) -/
 
 /-- The complete simple hypergraph `H_n` on `Fin n`, whose edges are all subsets of size ≥ 2. -/
-def completeSimpleHypergraph (n : ℕ) :
+@[expose] def completeSimpleHypergraph (n : ℕ) :
     Hypergraph (Fin n) {e : Finset (Fin n) // 2 ≤ e.card} where
   edge e := e.val
   card_ge_two e := e.property
@@ -1384,7 +1409,7 @@ theorem completeSimpleHypergraph_isSimple (n : ℕ) :
   Subtype.val_injective
 
 /-- Coefficient assignment `c : Fin n → F` on `H_n` (variable scaling `y_i = c_i x_i`). -/
-def completeSimpleCoeffs (n : ℕ) {F : Type*} [Semiring F]
+@[expose] def completeSimpleCoeffs (n : ℕ) {F : Type*} [Semiring F]
     (c : Fin n → F) (hc : ∀ i, c i ≠ 0) :
     HypergraphCoeffs (completeSimpleHypergraph n) F where
   coeff _ v := c v
@@ -2185,7 +2210,7 @@ theorem completeSimpleHypergraph_edgesIn_density_exact
     exact pow_sub_density_mono X.card n hpos hle
 
 /-- Exact ceiling edge-density bound for `H_n` (`n ≥ 1`):
-`⌈ed(H_n)⌉ = ⌈(2^n - 1 - n) / n⌉ = (2^n - 2) / n`. -/
+`⌈ed(H_n)⌉ = ⌈(2^n - 1 - n) / n⌉ = ⌊(2^n - 2) / n⌋` (Lean natural-number division `(2 ^ n - 2) / n`). -/
 theorem completeSimpleHypergraph_edgeDensityLe (n : ℕ) (hn : 1 ≤ n) :
     (completeSimpleHypergraph n).EdgeDensityLe ((2 ^ n - 2) / n) := by
   intro X _
@@ -2213,7 +2238,7 @@ lemma two_mul_le_two_pow_pred (n : ℕ) (hn : 5 ≤ n) : 2 * n ≤ 2 ^ (n - 1) :
     omega
 
 /-- Strict violation arithmetic for all `n ≥ 4`:
-`2 * ⌈ed(H_n)⌉ + 1 = 2 * ((2^n - 2) / n) + 1 < 2^(n - 1) = AT(p_{H_n})`. -/
+`2 * ⌈ed(H_n)⌉ + 1 = 2 * ⌊(2^n - 2) / n⌋ + 1 < 2^(n - 1) = AT(p_{H_n})`. -/
 lemma completeSimple_bound_lt_pow (n : ℕ) (hn : 4 ≤ n) :
     2 * ((2 ^ n - 2) / n) + 1 < 2 ^ (n - 1) := by
   by_cases hn4 : n = 4
@@ -2244,8 +2269,8 @@ lemma AlonTarsiGt.mono {V F : Type*} [CommRing F] {p : MvPolynomial V F} {B₁ B
 /-- **Theorem 3 (All-`n ≥ 4` Complete Simple Hypergraph Disproof in Char 2):**
 For EVERY `n ≥ 4`, EVERY field `F` of characteristic 2, and ANY nonzero `c : Fin n → F`,
 the complete simple hypergraph `H_n` has `|E(H_n)| = 2^n - 1 - n`, exact ceiling edge density
-`k_n = (2^n - 2) / n`, and strictly violates Conjecture 4:
-`2 * k_n + 1 < 2^(n - 1) = AT(p_{H_n})`. -/
+`k_n = ⌈(2^n - 1 - n) / n⌉ = ⌊(2^n - 2) / n⌋` (Lean natural-number division `(2 ^ n - 2) / n`),
+and strictly violates Conjecture 4: `2 * k_n + 1 < 2^(n - 1) = AT(p_{H_n})`. -/
 theorem theorem3_completeSimple_disproof_all_n
     (n : ℕ) (hn : 4 ≤ n) {F : Type*} [Field F] [CharP F 2]
     (c : Fin n → F) (hc : ∀ i, c i ≠ 0) :
@@ -2309,13 +2334,13 @@ theorem theorem3_H4_GF8_fullyUnbalanced :
 /-- **Conjecture 4** (`\label{conj:1}` of `arXiv:2501.00157`, EJC 33(3) #P3.74) over a field `F`:
 every finite loop-free hypergraph `H` with `ed(H) ≤ k` satisfies `AT(p_H) ≤ 2k + 1`
 for every hypergraph polynomial `p_H` over `F`. -/
-def Conjecture4Over (F : Type*) [Field F] : Prop :=
+@[expose] def Conjecture4Over (F : Type*) [Field F] : Prop :=
   ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
     (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
     H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
 
 /-- **Conjecture 4 restricted to simple hypergraphs** over a field `F`. -/
-def SimpleConjecture4Over (F : Type*) [Field F] : Prop :=
+@[expose] def SimpleConjecture4Over (F : Type*) [Field F] : Prop :=
   ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
     (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
     H.IsSimple → H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
@@ -2323,13 +2348,13 @@ def SimpleConjecture4Over (F : Type*) [Field F] : Prop :=
 /-- **Conjecture 28** (`\label{conj:weak}`, fully unbalanced) over a field `F`:
 every finite loop-free hypergraph `H` with `ed(H) ≤ k` satisfies `AT(p_H) ≤ 2k + 1`
 for every fully unbalanced hypergraph polynomial `p_H` over `F`. -/
-def Conjecture28Over (F : Type*) [Field F] : Prop :=
+@[expose] def Conjecture28Over (F : Type*) [Field F] : Prop :=
   ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
     (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
     a.IsFullyUnbalanced → H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)
 
 /-- **Conjecture 28 restricted to simple hypergraphs** over a field `F`. -/
-def SimpleConjecture28Over (F : Type*) [Field F] : Prop :=
+@[expose] def SimpleConjecture28Over (F : Type*) [Field F] : Prop :=
   ∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V]
     (H : Hypergraph V E) (a : HypergraphCoeffs H F) (k : ℕ),
     H.IsSimple → a.IsFullyUnbalanced → H.EdgeDensityLe k → ¬ AlonTarsiGt a.poly (2 * k + 1)

@@ -2,6 +2,18 @@
 
 Git history and `v1.0.0` are preserved unmodified. All corrections are recorded publicly via new commits and versioned releases.
 
+## [Unreleased - local/palomar-audit-2026-12-30] - 2026-12-30
+### Mathematical Statement & Regression Audit
+- **Fixed `RESULTS.md` line 25 ceiling/floor misstatement:** Corrected $\lceil (2^n - 1 - n)/n \rceil = (2^n - 2)/n$ to exact edge density $\mathrm{ed}(H_n) = (2^n - 1 - n)/n$ and exact ceiling $\lceil \mathrm{ed}(H_n) \rceil = \lceil (2^n - 1 - n)/n \rceil = \lfloor (2^n - 2)/n \rfloor$ (Lean natural-number division `(2 ^ n - 2) / n`; e.g., at $n = 4$, $\lceil 11/4 \rceil = 3 = \lfloor 14/4 \rfloor \neq 14/4 = 3.5$). Clarified the corresponding three docstrings in `lean/MathProof/HypergraphAlonTarsi.lean`.
+- **Proved explicit exact `ed(H_{p,s}) = 1` attainment theorem in Lean (`Hps_edgeDensity_eq_one`):** Combined the upper bound `EdgeDensityLe 1` with `0 < Fintype.card (Vps p s)` and `((Hps p s hs).edgesIn Finset.univ).card = Fintype.card (Vps p s)` so exact edge density $\mathrm{ed}(H_{p,s}) = 1$ (attained at $X = V$) is formally packaged alongside `EdgeDensityLe 1`.
+- **Expanded `scripts/verify_all.py` (6 → 8 tests):** Fixed comment mismatch in Test 6 and added Test 7 ($H_n$ ceiling/floor regression for $n = 4,5,6,7$ exhaustive $\mathrm{ed}$ and $4 \le n \le 30$) and Test 8 ($H_{p,s}$ small-case simplicity and exact $\mathrm{ed}=1$ verification for $(p,s) \in \{(2,2),(2,3),(2,4),(3,2),(3,3),(5,2)\}$).
+
+### Palomar Registry Adaptation & Multi-Kernel Verification
+- Ported all Lean files (`lean/MathProof.lean`, `lean/MathProof/HypergraphAlonTarsi.lean`, `lean/Challenge.lean`, `lean/Solution.lean`) to Lean 4's `module` system (`check-lean-sources.py`: 0 violations; `lean --deps-json`: `isModule: true` on all files).
+- Added self-contained Mathlib-only `lean/Challenge.lean` (201 lines, 11.4 KiB), matching `lean/Solution.lean` (98 lines), `lean/comparator.json` (4 headline theorems, no `external_kernels` key), and v0.4 `lean/formalization.yaml` (MIT license, validated arXiv/MSC2020 taxonomies, honest `original-proof` + prior-art provenance).
+- Verified with `lake comparator` inside `bwrap` sandbox using Lean's default kernel, `nanoda_bin`, and `con-ron` (`judgement: "accepted"`, `con-ron: accepted 19495 declarations (--verified)`).
+- Added 1-screen mathematical explainer `docs/THEOREM_EXPLAINER_EN.md` and refreshed `VERIFICATION.md`, `REPRODUCIBILITY.md`, `.github/workflows/verify.yml`, and `SHA256SUMS`.
+
 ## [2.0.1] - 2026-12-30
 - Transferred repository from `Vvynot/hypergraph-alon-tarsi-charp` to `VyMath/hypergraph-alon-tarsi-charp` (GitHub permanently redirects the original URL; full commit and prior release history preserved unchanged).
 - Added `.zenodo.json` (`upload_type: "software"`, MIT license, scope boundaries, provenance, and AI-role disclosure) and updated `CITATION.cff` / `README.md` / `REPRODUCIBILITY.md` to canonical `VyMath` URLs for permanent Zenodo DOI archival.
