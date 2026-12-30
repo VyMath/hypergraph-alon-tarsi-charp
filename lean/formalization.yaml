@@ -4,27 +4,29 @@ version: "v0.4"
 project:
   name: "Simple Hypergraphs of Edge Density 1 with Unbounded Alon-Tarsi Number in Every Positive Characteristic"
   description: >-
-    Formal Lean 4 disproof of Conjecture 4 and Conjecture 28 of Anholcer et al.
-    (Electron. J. Combin. 33(3) #P3.74, 2026; doi:10.37236/15173) for simple
-    loop-free hypergraphs in every positive characteristic p > 0. For every
-    prime p, every field F of characteristic p, and every bound B in N, we
-    construct a finite simple loop-free hypergraph H_{p,s} of exact edge
-    density ed(H) = 1 (|E(X)| <= |X| for all nonempty X subset V, with
-    |V| = |E(V)| = p^s > 0) and a fixed nonzero coefficient assignment a over F
-    such that AT(p_H) > B, and make a fully unbalanced whenever F has at least
-    two distinct nonzero elements (|F| >= 3; over F_2 Conjecture 28 is vacuous).
-    In characteristic 2, we further prove via the Moore determinant that the
-    complete simple hypergraphs H_n (n >= 4) have exact ed(H_n) = (2^n - 1 - n)/n,
-    ceiling floor((2^n - 2)/n), and AT(p_{H_n}) = 2^(n - 1) > 2*ceil(ed(H_n)) + 1
-    (fully unbalanced for distinct vertex weights, e.g. at n = 4 over GF(8)),
-    and prove over every field of arbitrary characteristic that no simple
-    loop-free hypergraph on |V| <= 3 vertices violates Conjecture 4, establishing
-    that |V| = 4 is strictly vertex-minimal among all simple counterexamples.
+    AI-driven Lean 4 formalization disproving fixed-coefficient Conjectures 4
+    and 28 of Anholcer et al. (Electron. J. Combin. 33(3) #P3.74, 2026;
+    doi:10.37236/15173) for simple loop-free hypergraphs in every positive
+    characteristic p > 0. For every prime p, every field F of characteristic p,
+    and every bound B in N, the formalization constructs a finite simple
+    loop-free hypergraph H_{p,s} of exact edge density ed(H) = 1
+    (|E(X)| <= |X| for all nonempty X subset V, with |V| = |E(V)| = p^s > 0)
+    and fixed nonzero coefficients a over F such that AT(p_H) > B, and makes a
+    fully unbalanced whenever F has at least two distinct nonzero elements
+    (|F| >= 3; over F_2 Conjecture 28 holds vacuously). In characteristic 2,
+    using the Moore determinant, the complete simple hypergraphs H_n (n >= 4)
+    satisfy |E(H_n)| = 2^n - 1 - n, exact ed(H_n) = (2^n - 1 - n)/n,
+    ceil(ed(H_n)) = floor((2^n - 2)/n), and AT(p_{H_n}) = 2^(n - 1) >
+    2*ceil(ed(H_n)) + 1 (fully unbalanced for distinct vertex weights, e.g. at
+    n = 4 over GF(8)); moreover, over every field of arbitrary characteristic,
+    no simple loop-free hypergraph on |V| <= 3 vertices violates Conjecture 4.
     Prior art: the 3-parallel-edge multihypergraph (x_1 + x_2 - x_3)^3 over F_3
     was first published by the-omega-institute/trureturing (2026-10-17), which
     left simple hypergraphs and characteristic zero open; characteristic zero
-    was proved in December 2026, so these results establish a sharp char-0 vs.
-    every-positive-characteristic dichotomy even for simple ed(H) = 1 hypergraphs.
+    was proved in December 2026. Mathematical exploration, proof construction,
+    formalization, and auditing were primarily performed by AI agents under
+    human project organization and maintenance; no human mathematician peer
+    review has been conducted.
   authors:
     - "Haotian Wang"
   license: "MIT"
@@ -42,10 +44,15 @@ sources:
     type: "original-proof"
     relationship: "other"
     note: >-
-      First presentation of the universal simple ed(H) = 1 unbounded family
-      H_{p,s} in every positive characteristic (fully unbalanced for |F| >= 3),
-      the char-2 Moore-determinant complete simple family H_n (n >= 4), and the
-      all-field |V| <= 3 simple vertex-minimality theorem.
+      AI-agent-developed proof organized and maintained by Haotian Wang
+      (human maintainer listed per Leiden/Palomar human-responsibility policy;
+      mathematical construction and Lean 4 formalization were primarily
+      performed by AI agents). Within searched channels up to 2026-12-30 UTC
+      (arXiv, Scholar, Semantic Scholar, zbMATH, OpenAlex, Zenodo, GitHub,
+      trureturing, lefttosolve, anthropics/crypto-notes, and Palomar's recent
+      200-entry feed), no earlier simple-hypergraph positive-characteristic
+      unboundedness construction was located; absence from searched channels
+      does not guarantee global nonexistence.
   - title: "Alon-Tarsi for hypergraphs"
     authors:
       - "Marcin Anholcer"
@@ -63,8 +70,8 @@ sources:
     relationship: "background"
     note: >-
       Source of Conjecture 4 (label conj:1), Conjecture 28 (label conj:weak),
-      and the Section 2 definitions of hypergraph polynomial, full
-      unbalancedness, edge density ed(H), and Alon-Tarsi number AT(p_H).
+      and Section 2 definitions of fixed-coefficient hypergraph polynomial,
+      full unbalancedness, edge density ed(H), and Alon-Tarsi number AT(p_H).
     author_endorsement: "not-contacted"
   - title: "Parallel-edge F_3 refutation of Hypergraph Alon-Tarsi Conjectures 4 and 28"
     authors:
@@ -74,7 +81,7 @@ sources:
     location: "https://github.com/the-omega-institute/trureturing/commit/4d3f93874f81ae6061ee104d1a1b7982028948b9"
     relationship: "background"
     note: >-
-      First published refutation of Conjectures 4 and 28 (2026-10-17) via three
+      Earlier refutation of Conjectures 4 and 28 (2026-10-17) via three
       parallel copies of a 3-edge over F_3, explicitly leaving simple-hypergraph
       and characteristic-zero variants open. No priority is claimed here for the
       parallel (3,3) witness.
@@ -88,10 +95,9 @@ sources:
     location: "https://arxiv.org/abs/2612.29378"
     relationship: "background"
     note: >-
-      Establishes Conjecture 4 in characteristic zero (alongside C. Davis
-      Dec 2026, A. & J. Koutsoutis arXiv:2612.32632, and anthropics/crypto-notes
-      Corollary 6.4), creating a sharp characteristic-0 vs. positive-characteristic
-      dichotomy together with our simple-hypergraph disproofs.
+      Proves Conjecture 4 in characteristic zero (alongside C. Davis Dec 2026,
+      A. & J. Koutsoutis arXiv:2612.32632, and anthropics/crypto-notes
+      Corollary 6.4).
     author_endorsement: "not-contacted"
   - title: "A two-fold generalization of Fermat's theorem"
     authors:
@@ -100,38 +106,34 @@ sources:
     location: "Bull. Amer. Math. Soc. 2 (1896), 189-199"
     relationship: "background"
     note: >-
-      Classical Moore determinant identity over finite fields, proved in Lean
-      over ZMod 2 (moore_det_eq_prod_nonempty) to analyze the complete simple
-      hypergraphs H_n.
+      Classical Moore determinant identity over finite fields, formalized over
+      ZMod 2 (moore_det_eq_prod_nonempty) to analyze complete simple H_n.
     author_endorsement: "n/a"
 
 related_formalizations:
   - id: "https://github.com/the-omega-institute/trureturing/commit/4d3f93874f81ae6061ee104d1a1b7982028948b9"
     relationship: "independent"
     note: >-
-      Prior parallel-edge F_3 witness (2026-10-17) refuting Conjectures 4 and 28
-      for multihypergraphs; our Lean 4 formalization independently resolves the
-      simple-hypergraph unboundedness problem in every positive characteristic
-      and proves all-field |V| <= 3 vertex-minimality.
+      Prior parallel-edge F_3 witness (2026-10-17); our Lean 4 formalization
+      independently addresses simple hypergraphs (no repeated edges) with
+      ed(H) = 1 in every positive characteristic and all-field |V| <= 3
+      vertex-minimality.
   - id: "https://github.com/anthropics/crypto-notes"
     relationship: "independent"
     note: >-
       Formalizes the December 2026 characteristic-zero positive result
-      (Corollary 6.4) and reproduces the parallel-edge F_3 witness; complementary
-      to our positive-characteristic simple-hypergraph disproofs.
+      (Corollary 6.4) and reproduces the parallel-edge F_3 witness.
 
 status:
   scope: >-
-    Completely proves in Lean 4 (zero sorry in Solution and MathProof, standard
-    axioms only) all four compared theorems: unbounded AT(p_H) for simple
-    ed(H) = 1 hypergraphs in every char p > 0, the fully unbalanced version for
-    every char p > 0 field with |F| >= 3, the char-2 Moore-determinant complete
+    Proves in Lean 4 (0 sorry in Solution and MathProof, standard axioms only)
+    all four compared theorems: unbounded AT(p_H) for simple ed(H) = 1
+    hypergraphs in every char p > 0, the fully unbalanced version for every
+    char p > 0 field with |F| >= 3, the char-2 Moore-determinant complete
     simple family H_n for all n >= 4, and all-field |V| <= 3 vertex-minimality
-    for simple counterexamples. Additional theorems in MathProof.HypergraphAlonTarsi
-    prove closed conjecture negations, F_2 vacuity of Conjecture 28, multihypergraph
-    (|V| < 3 or |E| < 3) minimality, and AT(p_{H_{3,2}}) > 3 over char 3 (exact
-    equality AT(p_{H_{3,2}}) = 4 is verified symbolically in scripts/verify_all.py
-    rather than in Lean).
+    for simple counterexamples. Exact equality AT(p_{H_{3,2}}) = 4 (vs. Lean's
+    strict lower bound AT > 3) is verified symbolically in scripts/verify_all.py
+    rather than in Lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -139,47 +141,51 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: []
-      framework: "AI-assisted mathematical exploration and Lean 4 formalization"
+      models:
+        - "AI coding and theorem-proving agents (exact per-lemma model logs not archived)"
+      framework: "AI-agent mathematical exploration, Lean 4 formalization, and independent agent auditing"
       tool_setup: "Lean 4.37.1, Mathlib4 (v4.37.1), Lake Comparator (Lean default + NanoDa + con-ron), SymPy"
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
-        hardware: "local workstation and Linux build server"
+        hardware: "Linux and macOS build environments"
       prompting_notes: >-
-        AI assistants were used under human direction for exploring constructions,
-        structuring and refactoring Lean 4 proofs, writing SymPy cross-checks,
-        and auditing prior art and statement fidelity; see AUTHORS.md.
+        Mathematical exploration, proof construction, Lean 4 formalization,
+        SymPy regression tests, and technical/prior-art audits were primarily
+        performed by AI agents. Haotian Wang organized the project, maintained
+        the repository and public archives, and did not claim manual human
+        proof derivation or human mathematician peer review; see AUTHORS.md.
   spend_usd: "not tracked"
   notes: >-
-    All mathematical claims were audited against Section 2 of Anholcer et al.
-    (doi:10.37236/15173) and checked by the Lean 4 kernel, Comparator, NanoDa,
-    con-ron, and the independent SymPy suite scripts/verify_all.py.
+    Verified by the Lean 4.37.1 kernel, Lake Comparator with NanoDa and con-ron,
+    GitHub Actions CI, and scripts/verify_all.py. No human mathematician peer
+    review has been performed.
 
 fidelity:
   divergences: >-
-    None for the four compared theorems. Clarifications: (1) HypergraphCoeffs
-    fixes a single nonzero coefficient a_{e,v} in F^x per edge e and vertex
-    v in e, matching Conjectures 4 and 28 of Anholcer et al.; (2) alonTarsiNumber
-    is defined on p.support because every hypergraph polynomial a.poly is
-    homogeneous of total degree |E| (proved in HypergraphCoeffs.poly_isHomogeneous),
-    so p.support equals the set S(p) of maximal-degree monomials; (3) exact edge
+    None known for the four compared theorems. Clarifications: (1)
+    HypergraphCoeffs fixes one nonzero coefficient a_{e,v} in F^x per edge e
+    and vertex v in e, matching Conjectures 4 and 28 of Anholcer et al.; (2)
+    alonTarsiNumber is defined on p.support because a.poly is homogeneous of
+    degree |E| (proved in HypergraphCoeffs.poly_isHomogeneous); (3) exact edge
     density ed(H) = 1 is expressed in integer form without rational division as
     H.EdgeDensityLe 1 ∧ 0 < Fintype.card V ∧ (H.edgesIn Finset.univ).card = Fintype.card V;
-    (4) Conjecture 28 is vacuous over F_2 because F_2^x = {1} (proved in
-    conjecture28_vacuous_F2), so the fully unbalanced theorem explicitly assumes
-    ∃ c₁ c₂ : F, c₁ ≠ 0 ∧ c₂ ≠ 0 ∧ c₁ ≠ c₂ (|F| >= 3); (5) for H_n, Lean's
-    natural-number division (2 ^ n - 2) / n equals floor((2^n - 2)/n) = ceil((2^n - 1 - n)/n).
+    (4) Conjecture 28 holds vacuously over F_2 (conjecture28_vacuous_F2), so
+    the fully unbalanced theorem requires ∃ c₁ c₂ : F, c₁ ≠ 0 ∧ c₂ ≠ 0 ∧ c₁ ≠ c₂
+    (|F| >= 3); (5) for H_n, Lean natural-number division (2 ^ n - 2) / n
+    equals floor((2^n - 2)/n) = ceil((2^n - 1 - n)/n).
 
 review:
-  status: "self-assessed"
-  reviewers:
-    - "Haotian Wang"
+  status: "agent-reviewed"
+  reviewers: []
   notes: >-
-    Author-performed statement and quantifier audit against Anholcer et al.
-    (doi:10.37236/15173), prior-art audit (PRIOR_ART.md), regression test suite
-    (scripts/verify_all.py), and full local verification with Lean 4.37.1,
-    lake comparator, nanoda_bin, and con-ron.
+    Independent AI-agent audit of formal statements, quantifiers, prior art
+    (within searched channels up to 2026-12-30 UTC), regression tests
+    (scripts/verify_all.py), and Lean 4.37.1 / Lake Comparator / NanoDa /
+    con-ron verification. The human maintainer (Haotian Wang) organized and
+    maintained the repository and did not perform independent human
+    mathematician peer review; no external human mathematician peer review has
+    occurred.
 
 alignment:
   namespace: "HypergraphAlonTarsi"

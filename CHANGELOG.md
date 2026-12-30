@@ -2,6 +2,12 @@
 
 Git history and `v1.0.0` are preserved unmodified. All corrections are recorded publicly via new commits and versioned releases.
 
+## [2.1.0] - 2026-12-30
+- Fixed `RESULTS.md` line 25 and three Lean docstrings to write exact ceiling `⌈(2^n - 1 - n)/n⌉ = ⌊(2^n - 2)/n⌋` (matching Lean's natural-number division `(2 ^ n - 2) / n`; e.g., `n = 4` gives `k = 3`, not `14/4 = 3.5`), and added regression Tests 7–8 in `scripts/verify_all.py`.
+- Proved exact full-vertex-set density attainment `Hps_edgeDensity_eq_one` in Lean 4 (`|E(V)| = |V| = p^s > 0` alongside `EdgeDensityLe 1`).
+- Ported all Lean files to Lean 4 `module` syntax and added Palomar-compatible `lean/Challenge.lean` (201 lines, Mathlib-only imports), `lean/Solution.lean`, `lean/comparator.json`, `lean/formalization.yaml` (`agent-reviewed`), `docs/THEOREM_EXPLAINER_EN.md`, and `.github/workflows/palomar-preflight.yml`.
+- Updated `AUTHORS.md`, `formalization.yaml`, and `.zenodo.json` to transparently state that mathematical exploration, proof construction, formalization, and technical auditing were primarily performed by AI agents under human project organization and maintenance (`Haotian Wang`), with no human mathematician peer review.
+
 ## [Unreleased - local/palomar-audit-2026-12-30] - 2026-12-30
 ### Mathematical Statement & Regression Audit
 - **Fixed `RESULTS.md` line 25 ceiling/floor misstatement:** Corrected $\lceil (2^n - 1 - n)/n \rceil = (2^n - 2)/n$ to exact edge density $\mathrm{ed}(H_n) = (2^n - 1 - n)/n$ and exact ceiling $\lceil \mathrm{ed}(H_n) \rceil = \lceil (2^n - 1 - n)/n \rceil = \lfloor (2^n - 2)/n \rfloor$ (Lean natural-number division `(2 ^ n - 2) / n`; e.g., at $n = 4$, $\lceil 11/4 \rceil = 3 = \lfloor 14/4 \rfloor \neq 14/4 = 3.5$). Clarified the corresponding three docstrings in `lean/MathProof/HypergraphAlonTarsi.lean`.
