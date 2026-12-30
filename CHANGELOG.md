@@ -2,6 +2,11 @@
 
 Git history and `v1.0.0` are preserved unmodified. All corrections are recorded publicly via new commits and versioned releases.
 
+## [2.0.1] - 2026-12-30
+- Transferred repository from `Vvynot/hypergraph-alon-tarsi-charp` to `VyMath/hypergraph-alon-tarsi-charp` (GitHub permanently redirects the original URL; full commit and prior release history preserved unchanged).
+- Added `.zenodo.json` (`upload_type: "software"`, MIT license, scope boundaries, provenance, and AI-role disclosure) and updated `CITATION.cff` / `README.md` / `REPRODUCIBILITY.md` to canonical `VyMath` URLs for permanent Zenodo DOI archival.
+- Regenerated `SHA256SUMS`. No changes to Lean 4 proofs, C++ provers/verifiers, or mathematical theorems.
+
 ## [2.0.0] - 2026-12-29
 ### Scientific Corrections & Prior-Art Attribution
 - **Acknowledged prior art** for the $(3,3)$ parallel-edge $\mathbb{F}_3$ witness $(x_1+x_2-x_3)^3$: The Omega Institute (`the-omega-institute/trureturing`, commit `4d3f9387`, **2026-10-17**), plus `lefttosolve2/open-math-agents` (2026-11-29), `lean4human` (2026-12-10), and `anthropics/crypto-notes` (2026-12-22). Revoked any priority claim on the parallel-edge $\mathbb{F}_3$ witness.

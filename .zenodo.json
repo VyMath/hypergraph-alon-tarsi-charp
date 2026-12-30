@@ -1,0 +1,22 @@
+{
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "title": "Simple Hypergraphs of Edge Density 1 with Unbounded Alon-Tarsi Number in Every Positive Characteristic (Lean 4 Formal Proof)",
+  "creators": [
+    {
+      "name": "Wang, Haotian"
+    }
+  ],
+  "description": "Pure-kernel Lean 4 formalization (3,090 lines, 31 top-level theorems, zero sorry, standard axioms only) disproving Hypergraph Alon-Tarsi Conjectures 4 and 28 in every positive characteristic p >= 2 even for simple hypergraphs with edge density ed(H) = 1: (1) an explicit universal simple family H_{p,s} with ed = 1 and AT(H_{p,s}) -> infinity (fully unbalanced over every field with |F| >= 3); (2) a characteristic-2 Moore-determinant complete simple family H_n (n >= 4); and (3) formal all-field vertex-minimality proving no simple counterexample exists on |V| <= 3 in any characteristic. Prior-art note: the (3,3) parallel-edge F_3 counterexample (x+y-z)^3 was previously published by the-omega-institute/trureturing (2026-10-17), and Conjecture 4 in characteristic 0 was proved in December 2026 (establishing a sharp char-0 vs. char-p dichotomy).",
+  "keywords": [
+    "Alon-Tarsi number",
+    "simple hypergraphs",
+    "hypergraph polynomials",
+    "finite fields",
+    "Moore determinant",
+    "Lean 4",
+    "formal verification"
+  ],
+  "notes": "Initial GitHub public disclosure (v1.0.0): 2026-12-29T14:44:04Z under Vvynot/hypergraph-alon-tarsi-charp; audited revision v2.0.0: 2026-12-29T17:28:04Z; transferred to VyMath/hypergraph-alon-tarsi-charp on 2026-12-30 with permanent GitHub redirects preserved. AI systems assisted with constructions, Lean 4 formalization, prior-art auditing, and verification under human direction; see AUTHORS.md."
+}

@@ -2,7 +2,7 @@
 
 ## 1. Clean-Room Lean 4 Build & Axiom Check
 ```bash
-git clone https://github.com/Vvynot/hypergraph-alon-tarsi-charp.git
+git clone https://github.com/VyMath/hypergraph-alon-tarsi-charp.git
 cd hypergraph-alon-tarsi-charp/lean
 lake exe cache get
 lake build MathProof.HypergraphAlonTarsi
