@@ -23,10 +23,11 @@ doi:10.37236/15173, arXiv:2501.00157v2]:
   hypergraph polynomials (every edge has at least two vertices with distinct coefficients).
 
 **Context & Prior Art:**
-- The Omega Institute (`the-omega-institute/trureturing`, commit `4d3f9387`, 2026-10-17) first
-  refuted Conjectures 4 and 28 using the 3-parallel-edge multihypergraph `(x₁ + x₂ - x₃)³` over
-  `F₃`, explicitly noting that **simple-hypergraph** and **characteristic-zero** variants remained
-  open.
+- The earliest public appearance identified in our literature search of a refutation of
+  Conjectures 4 and 28 is The Omega Institute's `2026-10-17` commit
+  (`the-omega-institute/trureturing`, commit `4d3f9387`), using the 3-parallel-edge
+  multihypergraph `(x₁ + x₂ - x₃)³` over `F₃` and explicitly noting that **simple-hypergraph**
+  and **characteristic-zero** variants remained open.
 - In December 2026, Conjecture 4 was proved in characteristic zero (Davis; Wu–Yang
   `arXiv:2612.29378`; Koutsoutis–Koutsoutis `arXiv:2612.32632`; Lean-verified in
   `anthropics/crypto-notes`).

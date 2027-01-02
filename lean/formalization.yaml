@@ -7,26 +7,31 @@ project:
     AI-driven Lean 4 formalization disproving fixed-coefficient Conjectures 4
     and 28 of Anholcer et al. (Electron. J. Combin. 33(3) #P3.74, 2026;
     doi:10.37236/15173) for simple loop-free hypergraphs in every positive
-    characteristic p > 0. For every prime p, every field F of characteristic p,
-    and every bound B in N, the formalization constructs a finite simple
-    loop-free hypergraph H_{p,s} of exact edge density ed(H) = 1
-    (|E(X)| <= |X| for all nonempty X subset V, with |V| = |E(V)| = p^s > 0)
-    and fixed nonzero coefficients a over F such that AT(p_H) > B, and makes a
-    fully unbalanced whenever F has at least two distinct nonzero elements
-    (|F| >= 3; over F_2 Conjecture 28 holds vacuously). In characteristic 2,
-    using the Moore determinant, the complete simple hypergraphs H_n (n >= 4)
-    satisfy |E(H_n)| = 2^n - 1 - n, exact ed(H_n) = (2^n - 1 - n)/n,
-    ceil(ed(H_n)) = floor((2^n - 2)/n), and AT(p_{H_n}) = 2^(n - 1) >
-    2*ceil(ed(H_n)) + 1 (fully unbalanced for distinct vertex weights, e.g. at
-    n = 4 over GF(8)); moreover, over every field of arbitrary characteristic,
+    characteristic p > 0. The two compared unboundedness theorems prove that for
+    every prime p, every field F of characteristic p, and every bound B in N,
+    there exist a finite simple loop-free hypergraph H of exact edge density
+    ed(H) = 1 (|E(X)| <= |X| for all nonempty X subset V, with equal positive
+    vertex and edge counts |E(V)| = |V| > 0) and fixed nonzero coefficients a
+    over F such that AT(a.poly) > B, with a fully unbalanced whenever |F| >= 3
+    (over F_2 Conjecture 28 holds vacuously); our Solution construction realizes
+    this explicitly via the family H_{p,s} on |V| = |E| = p^s vertices with
+    AT >= 1 + ceil(p^s/(s(p-1)+1)). In characteristic 2, the compared theorem
+    completeSimple_char2_disproof_all_n guarantees existence of a fixed nonzero
+    coefficient assignment a on the complete simple hypergraph H_n (n >= 4,
+    |E(H_n)| = 2^n - 1 - n, exact ed(H_n) = (2^n - 1 - n)/n,
+    ceil(ed(H_n)) = floor((2^n - 2)/n)) with AT(a.poly) = 2^(n - 1) >
+    2*ceil(ed(H_n)) + 1 (fully unbalanced when c is injective, realized in
+    Solution with prescribed incidence-wise weights a.coeff e i = c(i) via the
+    Moore determinant); moreover, over every field of arbitrary characteristic,
     no simple loop-free hypergraph on |V| <= 3 vertices violates Conjecture 4.
-    Prior art: the 3-parallel-edge multihypergraph (x_1 + x_2 - x_3)^3 over F_3
-    was first published by the-omega-institute/trureturing (2026-10-17), which
-    left simple hypergraphs and characteristic zero open; characteristic zero
-    was proved in December 2026. Mathematical exploration, proof construction,
-    formalization, and auditing were primarily performed by AI agents under
-    human project organization and maintenance; no human mathematician peer
-    review has been conducted.
+    Prior art: the earliest public appearance identified in our literature
+    search of the 3-parallel-edge multihypergraph (x_1 + x_2 - x_3)^3 over F_3
+    is the-omega-institute/trureturing (2026-10-17), which left simple
+    hypergraphs and characteristic zero open; characteristic zero was proved in
+    December 2026. Mathematical exploration, proof construction, formalization,
+    and auditing were primarily performed by AI agents under human project
+    organization and maintenance; no human mathematician peer review has been
+    conducted.
   authors:
     - "Haotian Wang"
   license: "MIT"
@@ -204,7 +209,7 @@ alignment:
       lean: "HypergraphAlonTarsi.completeSimple_char2_disproof_all_n"
       module: "Challenge"
       status: "proved"
-      note: "Establishes exact |E| = 2^n - 1 - n, exact ed(H_n) = (2^n - 1 - n)/n, ceiling floor((2^n - 2)/n), AT = 2^(n - 1) > 2*ceil(ed) + 1, and full unbalancedness when c is injective."
+      note: "Guarantees existence of a fixed nonzero coefficient assignment a on H_n (n >= 4) achieving |E| = 2^n - 1 - n, exact ed(H_n) = (2^n - 1 - n)/n, ceiling floor((2^n - 2)/n), AT(a.poly) = 2^(n - 1) > 2*ceil(ed) + 1, and full unbalancedness when c is injective (realized in Solution with prescribed weights a.coeff e i = c(i) via the Moore determinant)."
     - source: "Original Theorem B (all-field vertex-minimality of |V| = 4 among simple counterexamples)"
       lean: "HypergraphAlonTarsi.simple_alonTarsi_le_of_cardV_le_three"
       module: "Challenge"
